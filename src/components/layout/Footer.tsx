@@ -1,7 +1,29 @@
 import Link from "next/link";
 import { Container } from "./Container";
 import { Button } from "@/components/ui/Button";
-import { CTA, FOOTER, NAV, ROUTES } from "@/content/copy";
+import { CTA, FOOTER, NAV, ROUTES, type ContactLine } from "@/content/copy";
+
+export function ContactLines({ lines }: { lines: readonly ContactLine[] }) {
+  return (
+    <>
+      {lines.map((l) => (
+        <p key={l.text} className="m-0">
+          {l.href ? (
+            <a
+              href={l.href}
+              className="transition-colors duration-300 hover:text-esprit-ivory"
+              {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            >
+              {l.text}
+            </a>
+          ) : (
+            l.text
+          )}
+        </p>
+      ))}
+    </>
+  );
+}
 
 export function Footer() {
   return (
@@ -13,9 +35,7 @@ export function Footer() {
               {FOOTER.wordmark}
             </Link>
             <address className="mt-8 space-y-2 not-italic text-[15px] leading-[1.7] text-esprit-muted">
-              {FOOTER.lines.map((l) => (
-                <p key={l} className="m-0">{l}</p>
-              ))}
+              <ContactLines lines={FOOTER.lines} />
             </address>
           </div>
           <nav aria-label="Footer" className="md:col-span-3 md:col-start-7">

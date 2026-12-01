@@ -25,9 +25,15 @@ export const NAV = [
   { label: "Contact", href: ROUTES.contact },
 ] as const;
 
+export type ContactLine = { text: string; href?: string };
+
 export const FOOTER = {
   wordmark: "Esprit",
-  lines: ["[address]", "[phone]", "[email]", "[hours]"],
+  lines: [
+    { text: "info@ojasstudio.co", href: "mailto:info@ojasstudio.co" },
+    { text: "ojasstudio.co", href: "https://ojasstudio.co" },
+    { text: "Dubai, UAE" },
+  ] satisfies ContactLine[],
   line: "Esprit, a spa in Dubai.",
 };
 
@@ -135,8 +141,15 @@ export const VISIT = {
 };
 
 export const CONTACT = {
-  hero: { headline: "Write to us. Or book.", subline: "We answer at [email] and [phone], [hours]." },
-  details: { headline: "Esprit", subline: "[address]", lines: ["[phone]", "[email]", "[hours]"] },
+  hero: { headline: "Write to us. Or book.", subline: "We answer at info@ojasstudio.co." },
+  details: {
+    headline: "Esprit",
+    subline: "Dubai, UAE",
+    lines: [
+      { text: "info@ojasstudio.co", href: "mailto:info@ojasstudio.co" },
+      { text: "ojasstudio.co", href: "https://ojasstudio.co" },
+    ] satisfies ContactLine[],
+  },
   form: {
     headline: "Book a treatment",
     subline: "Tell us what you want and when. We will confirm before the visit.",
@@ -155,5 +168,5 @@ export const CONTACT = {
     success: "Thank you. We have your request. We will write to you at the email you gave, or call, to confirm the time.",
     error: "Please check the marked fields and send again.",
   },
-  talk: { headline: "Prefer to talk.", subline: "Call [phone] during [hours]." },
+  talk: { headline: "Prefer to talk.", subline: "Write to us at info@ojasstudio.co." },
 };
