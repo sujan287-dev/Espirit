@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@import "../styles/esprit-tokens.css";
+
+/* Expose Esprit tokens to Tailwind utilities (bg-esprit-obsidian, font-display, ease-esprit…) */
+@theme inline {
+  --color-esprit-obsidian: var(--esprit-color-obsidian);
+  --color-esprit-cherry: var(--esprit-color-black-cherry);
+  --color-esprit-burgundy: var(--esprit-color-burgundy);
+  --color-esprit-champagne: var(--esprit-color-champagne);
+  --color-esprit-ivory: var(--esprit-color-ivory);
+  --color-esprit-muted: var(--esprit-color-muted);
+  --color-esprit-pearl: var(--esprit-color-pearl);
+  --color-esprit-line: var(--esprit-line);
+  --font-display: var(--esprit-font-display);
+  --font-body: var(--esprit-font-body);
+  --font-ui: var(--esprit-font-ui);
+  --ease-esprit: var(--esprit-ease);
+  --radius-esprit: var(--esprit-radius-md);
+}
+
+html { background: var(--esprit-color-obsidian); color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--esprit-color-obsidian);
+  color: var(--esprit-color-ivory);
+  font-family: var(--esprit-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { text-wrap: balance; }
+::selection { background: var(--esprit-color-champagne); color: var(--esprit-color-obsidian); }
+
+/* Hidden-before-reveal states apply only when JS + motion are available (class set in <head>) */
+.esprit-intro [data-reveal] { opacity: 0; }          /* Home hero entrance */
+.js-motion [data-animate] { opacity: 0; }             /* scroll reveals (PageMotion) */
+.js-motion [data-mask] { clip-path: inset(100% 0 0 0); }
+
+/* shared surfaces */
+.esprit-glass {
+  background: var(--esprit-glass-fill);
+  border: 1px solid var(--esprit-line);
+  border-radius: var(--esprit-radius-lg);
+  backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  box-shadow: inset 0 1px 0 rgba(233, 216, 200, 0.1), var(--esprit-shadow-deep);
+}
+.esprit-divider { height: 1px; background: linear-gradient(90deg, rgba(193,139,114,0), rgba(193,139,114,0.45), rgba(193,139,114,0)); background-clip: content-box; }
+
+/* slow light shift on inner-page heroes ("almost no motion") */
+@keyframes esprit-light { 0%, 100% { opacity: 0.55; transform: translate3d(0,0,0); } 50% { opacity: 1; transform: translate3d(-3%,2%,0); } }
+.esprit-light-drift { animation: esprit-light 14s var(--esprit-ease) infinite; }
+
+/* Home "What to expect": four stills, slow crossfade, 16s loop, opacity only */
+@keyframes esprit-seq { 0% { opacity: 0; } 6%, 25% { opacity: 1; } 31%, 100% { opacity: 0; } }
+.esprit-seq-frame { opacity: 0; animation: esprit-seq 16s linear infinite; }
+.esprit-seq-frame:first-child { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .esprit-light-drift, .esprit-seq-frame { animation: none !important; }
+  .esprit-seq-frame:not(:first-child) { opacity: 0; }
+}

@@ -1,0 +1,59 @@
+/* Esprit design tokens: dark-first system (values per Sujan's design instructions) */
+:root{
+  /* surfaces */
+  --esprit-color-obsidian:#160D12;      /* main background */
+  --esprit-color-black-cherry:#351522;  /* section background */
+  --esprit-color-burgundy:#762D43;      /* gradient + accent */
+  /* accents */
+  --esprit-color-champagne:#C18B72;     /* CTA + highlights */
+  --esprit-color-ivory:#E9D8C8;         /* primary type */
+  --esprit-color-muted:#B6A49A;         /* secondary type */
+  /* supporting */
+  --esprit-color-plum:#5B3540;
+  --esprit-color-rosewood:#96736B;
+  --esprit-color-pearl:#F6EEE7;
+  /* translucency */
+  --esprit-line:rgba(233,216,200,.16);
+  --esprit-glass-fill:rgba(53,21,34,.42);
+  --esprit-glass-fill-dense:rgba(53,21,34,.55);
+  --esprit-glow:rgba(193,139,114,.24);
+  --esprit-shadow-deep:0 30px 80px -24px rgba(53,21,34,.85),0 12px 30px -12px rgba(22,13,18,.9);
+  /* gradients */
+  --esprit-gradient-hero:linear-gradient(120deg,#160D12 0%,#351522 55%,#762D43 100%);
+  --esprit-gradient-champagne-glow:linear-gradient(135deg,#762D43 0%,#C18B72 100%);
+  --esprit-gradient-atmosphere:
+     radial-gradient(60% 70% at 74% 46%,rgba(118,45,67,.52) 0%,rgba(118,45,67,0) 62%),
+     radial-gradient(55% 60% at 10% 96%,rgba(53,21,34,.95) 0%,rgba(53,21,34,0) 70%),
+     linear-gradient(118deg,#160D12 0%,#351522 62%,#1d1017 100%);
+  /* type */
+  --esprit-font-display:"Cormorant Garamond",serif;
+  --esprit-font-body:"Manrope",sans-serif;
+  --esprit-font-ui:"Inter",sans-serif;
+  --esprit-fs-hero:clamp(54px,7.2vw,120px);   /* 104–120 desktop, 54–64 mobile */
+  --esprit-fs-heading:clamp(28px,2.9vw,42px);
+  --esprit-fs-body:clamp(14px,1.18vw,17px);
+  --esprit-fs-nav:clamp(11px,.84vw,12px);
+  --esprit-fs-eyebrow:clamp(10px,.76vw,11px);
+  --esprit-weight-regular:400; --esprit-weight-medium:500; --esprit-weight-semibold:600;
+  /* layout */
+  --esprit-page-padding:clamp(22px,6vw,100px);
+  --esprit-content-max:1600px;
+  --esprit-nav-height:88px;
+  --esprit-hero-min:720px;
+  --esprit-hero-text:560px;
+  --esprit-hero-scene:55%;
+  --esprit-radius-sm:4px; --esprit-radius-md:6px; --esprit-radius-lg:8px;
+  /* spacing scale (4px base) */
+  --esprit-space-1:4px;--esprit-space-2:8px;--esprit-space-3:12px;--esprit-space-4:16px;--esprit-space-5:24px;
+  --esprit-space-6:32px;--esprit-space-7:48px;--esprit-space-8:64px;--esprit-space-9:96px;--esprit-space-10:128px;
+  /* motion */
+  --esprit-ease:cubic-bezier(.22,1,.36,1);
+  --esprit-dur-fast:300ms; --esprit-dur-normal:600ms; --esprit-dur-slow:1200ms;
+}
+@media (max-width:767px){ :root{ --esprit-nav-height:68px; --esprit-hero-min:760px; --esprit-fs-hero:58px; } }
+
+/* Section scale (spec gives hero 104–120 and supporting 32–42; section titles sit between) */
+:root{
+  --esprit-fs-section:clamp(40px,4.4vw,64px);
+  --esprit-section-pad:clamp(72px,8vw,128px);
+}
