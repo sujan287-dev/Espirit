@@ -1,64 +1,65 @@
 import { Hero } from "@/components/hero/Hero";
-import { Section } from "@/components/sections/Section";
-import { SplitFeature } from "@/components/sections/SplitFeature";
-import { Heading } from "@/components/sections/Heading";
-import { TreatmentCard } from "@/components/sections/TreatmentCard";
-import { VisitSequence } from "@/components/sections/VisitSequence";
-import { CloseCTA } from "@/components/sections/CloseCTA";
+import { HomeMotion } from "@/components/home/HomeMotion";
+import { HomeRoom } from "@/components/home/HomeRoom";
+import { HomeTreatmentCard } from "@/components/home/HomeTreatmentCard";
+import { HomeVisitSequence } from "@/components/home/HomeVisitSequence";
+import { HomeClose } from "@/components/home/HomeClose";
+import { HmHeading } from "@/components/home/HmHeading";
+import { Container } from "@/components/layout/Container";
 import { TextLink } from "@/components/ui/TextLink";
-import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Annotation } from "@/components/ui/Annotation";
 import { HOME, LINK_SERVICES, LINK_VISIT, ROUTES } from "@/content/copy";
 
 export default function HomePage() {
   const { room, treatments, visit, close } = HOME;
   return (
-    <main>
+    <main id="main">
       <Hero />
 
       {/* 2. The room */}
-      <Section>
-        <SplitFeature headline={room.headline} subline={room.subline} body={room.body} image="home-room" ratio="16 / 11" />
-      </Section>
+      <HomeRoom headline={room.headline} subline={room.subline} body={room.body} />
 
       {/* 3. Selected treatments */}
-      <Section tone="cherry">
-        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <Heading headline={treatments.headline} subline={treatments.subline} />
-          <div data-animate className="max-w-[360px]">
-            <Eyebrow>{treatments.label}</Eyebrow>
-            <Annotation className="mt-3">{treatments.note}</Annotation>
+      <section data-hm="treatments" className="esprit-warm relative py-[var(--esprit-section-pad)]">
+        <Container>
+          <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <HmHeading headline={treatments.headline} subline={treatments.subline} />
           </div>
-        </div>
-        <ul className="mt-14 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-4">
-          {treatments.items.map((t) => (
-            <li key={t.name} data-animate className="h-full">
-              <TreatmentCard {...t} />
-            </li>
-          ))}
-        </ul>
-        <div data-animate className="mt-12">
-          <TextLink href={ROUTES.services}>{LINK_SERVICES}</TextLink>
-        </div>
-      </Section>
+          <ul data-hm="cards" className="mt-14 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-4">
+            {treatments.items.map((t) => (
+              <li key={t.name} data-hm="card" className="h-full [perspective:1200px]">
+                <div data-hm="card-drift" className="h-full">
+                  <HomeTreatmentCard {...t} />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div data-hm="fade" className="mt-12">
+            <TextLink href={ROUTES.services}>{LINK_SERVICES}</TextLink>
+          </div>
+        </Container>
+      </section>
 
       {/* 4. The visit */}
-      <Section>
-        <div className="grid items-center gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <Heading headline={visit.headline} subline={visit.subline} body={visit.body} />
-            <div data-animate className="mt-10">
-              <TextLink href={ROUTES.visit}>{LINK_VISIT}</TextLink>
+      <section data-hm="visit" className="esprit-lit relative flex min-h-svh items-center py-[clamp(72px,9vh,128px)]">
+        <Container>
+          <div className="grid items-center gap-12 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <HmHeading headline={visit.headline} subline={visit.subline} body={visit.body} />
+              <div data-hm="fade" className="mt-10">
+                <TextLink href={ROUTES.visit}>{LINK_VISIT}</TextLink>
+              </div>
+            </div>
+            <div className="md:col-span-7">
+              <HomeVisitSequence />
             </div>
           </div>
-          <div className="md:col-span-7">
-            <VisitSequence />
-          </div>
-        </div>
-      </Section>
+        </Container>
+      </section>
 
       {/* 5. Close */}
-      <CloseCTA headline={close.headline} subline={close.subline} image="home-close" />
+      <HomeClose headline={close.headline} subline={close.subline} />
+
+      <HomeMotion />
     </main>
   );
 }

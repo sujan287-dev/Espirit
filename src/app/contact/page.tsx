@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { PageHero } from "@/components/sections/PageHero";
 import { Section } from "@/components/sections/Section";
 import { Heading } from "@/components/sections/Heading";
 import { RevealImage } from "@/components/media/RevealImage";
 import { BookingForm } from "@/components/contact/BookingForm";
 import { ContactLines } from "@/components/layout/Footer";
-import { CONTACT, SEO } from "@/content/copy";
+import { CONTACT } from "@/content/copy";
 
-export const metadata: Metadata = SEO.contact;
+export const metadata: Metadata = pageMetadata("contact");
 
 export default function ContactPage() {
   const { hero, details, form, talk } = CONTACT;
   return (
-    <main>
+    <main id="main">
       {/* Typographic hero: the form below is the action */}
       <PageHero headline={hero.headline} subline={hero.subline} />
 

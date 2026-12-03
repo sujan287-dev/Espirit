@@ -7,7 +7,7 @@
   /* accents */
   --esprit-color-champagne:#C18B72;     /* CTA + highlights */
   --esprit-color-ivory:#E9D8C8;         /* primary type */
-  --esprit-color-muted:#B6A49A;         /* secondary type */
+  --esprit-color-muted:#D6C6BB;      /* secondary type: lifted from #B6A49A, which read too dark (11.5:1 on obsidian, 7.9:1 on the lit peak) */
   /* supporting */
   --esprit-color-plum:#5B3540;
   --esprit-color-rosewood:#96736B;

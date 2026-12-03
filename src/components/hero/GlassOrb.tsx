@@ -8,8 +8,8 @@ import { ORB_MOTION, orbState } from "@/lib/animations";
 
 const CHAMPAGNE = new THREE.Color("#C18B72");
 const BURGUNDY = new THREE.Color("#762D43");
-/** fills what the glass refracts beyond the backdrop glow, so the rim never samples empty black */
-const GLASS_BACKDROP = new THREE.Color("#2A111C");
+/** fills what the glass refracts beyond the backdrop glow, so the rim never samples empty black (black-cherry token) */
+const GLASS_BACKDROP = new THREE.Color("#351522");
 
 /** Seeded so the particle field is identical on every load. */
 function seededPositions(count: number, inner: number, outer: number) {
@@ -37,9 +37,10 @@ function Backdrop() {
     c.width = c.height = size;
     const ctx = c.getContext("2d")!;
     const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0, "rgba(193,139,114,0.22)");
-    g.addColorStop(0.3, "rgba(118,45,67,0.32)");
-    g.addColorStop(0.65, "rgba(53,21,34,0.25)");
+    // palette hues only (champagne, burgundy, black-cherry), with more light than the first pass so the orb glows
+    g.addColorStop(0, "rgba(193,139,114,0.5)");
+    g.addColorStop(0.3, "rgba(118,45,67,0.62)");
+    g.addColorStop(0.65, "rgba(53,21,34,0.34)");
     g.addColorStop(1, "rgba(22,13,18,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
@@ -64,8 +65,8 @@ function CoreGlow() {
     c.width = c.height = size;
     const ctx = c.getContext("2d")!;
     const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0, "rgba(246,214,190,0.9)");
-    g.addColorStop(0.25, "rgba(193,139,114,0.45)");
+    g.addColorStop(0, "rgba(246,214,190,0.98)");
+    g.addColorStop(0.25, "rgba(193,139,114,0.62)");
     g.addColorStop(1, "rgba(193,139,114,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
@@ -92,7 +93,7 @@ function Particles() {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial size={0.018} color="#E9C9B4" transparent opacity={0.7} depthWrite={false} sizeAttenuation />
+      <pointsMaterial size={0.018} color="#E9C9B4" transparent opacity={0.85} depthWrite={false} sizeAttenuation />
     </points>
   );
 }
@@ -120,7 +121,8 @@ function Sculpture() {
     // damped pointer tilt
     tilt.current.x = THREE.MathUtils.damp(tilt.current.x, state.pointer.y * ORB_MOTION.pointerTilt, ORB_MOTION.pointerDamping, dt);
     tilt.current.y = THREE.MathUtils.damp(tilt.current.y, state.pointer.x * ORB_MOTION.pointerTilt, ORB_MOTION.pointerDamping, dt);
-    g.rotation.set(-tilt.current.x, tilt.current.y, 0);
+    // scroll turns the sculpture a further half turn while the hero scrolls away
+    g.rotation.set(-tilt.current.x, tilt.current.y + scroll * Math.PI * 0.6, 0);
   });
 
   return (
@@ -150,10 +152,10 @@ function Sculpture() {
       <mesh>
         <sphereGeometry args={[0.36, 96, 96]} />
         {/* slow surface wobble so the core reads as suspended liquid */}
-        <MeshDistortMaterial color={CHAMPAGNE} emissive={CHAMPAGNE} emissiveIntensity={0.9} roughness={0.12} metalness={0.55} distort={0.22} speed={0.8} />
+        <MeshDistortMaterial color={CHAMPAGNE} emissive={CHAMPAGNE} emissiveIntensity={1.35} roughness={0.12} metalness={0.55} distort={0.22} speed={0.8} />
       </mesh>
       <CoreGlow />
-      <pointLight color={CHAMPAGNE} intensity={2.2} distance={3.5} decay={2} />
+      <pointLight color={CHAMPAGNE} intensity={3.4} distance={4.5} decay={2} />
     </group>
   );
 }
@@ -167,7 +169,7 @@ function FrameGate({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-/** Live orb. Never mounted under prefers-reduced-motion (HeroScene shows the still instead). */
+/** Live orb. Never mounted under prefers-reduced-motion (HeroScene shows the CSS still instead). */
 export default function GlassOrb({ onReady }: { onReady: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
@@ -189,16 +191,16 @@ export default function GlassOrb({ onReady }: { onReady: () => void }) {
         camera={{ position: [0, 0, 5.2], fov: 35 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
-        <ambientLight intensity={0.25} color="#5B3540" />
-        <directionalLight position={[-3, 3, 4]} intensity={1.4} color="#F1C9B1" />
-        <pointLight position={[2.5, -1.5, -2]} intensity={6} color={BURGUNDY} distance={8} />
+        <ambientLight intensity={0.6} color="#5B3540" />
+        <directionalLight position={[-3, 3, 4]} intensity={2.2} color="#F1C9B1" />
+        <pointLight position={[2.5, -1.5, -2]} intensity={8} color={BURGUNDY} distance={8} />
         {/* studio softboxes only feed reflections; no HDR file to download */}
         <Environment resolution={256} frames={1}>
-          <color attach="background" args={["#1a0c13"]} />
-          <Lightformer form="circle" intensity={3} color="#F6EEE7" position={[-3, 3, 4]} scale={2.2} />
-          <Lightformer form="ring" intensity={0.9} color="#E9D8C8" position={[0, 0, -5]} scale={7} />
-          <Lightformer form="rect" intensity={1.2} color="#C18B72" position={[4, -1, 2]} scale={[1, 3, 1]} />
-          <Lightformer form="rect" intensity={1.6} color="#762D43" position={[0, -4, -2]} scale={[8, 2, 1]} />
+          <color attach="background" args={["#2a111c"]} />
+          <Lightformer form="circle" intensity={4.2} color="#F6EEE7" position={[-3, 3, 4]} scale={2.4} />
+          <Lightformer form="ring" intensity={1.4} color="#E9D8C8" position={[0, 0, -5]} scale={7} />
+          <Lightformer form="rect" intensity={1.8} color="#C18B72" position={[4, -1, 2]} scale={[1, 3, 1]} />
+          <Lightformer form="rect" intensity={2.2} color="#762D43" position={[0, -4, -2]} scale={[8, 2, 1]} />
         </Environment>
         <Backdrop />
         <Sculpture />

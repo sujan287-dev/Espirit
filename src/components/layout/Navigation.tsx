@@ -13,24 +13,45 @@ export const BOOKING_HREF = ROUTES.book; // the Contact form is the booking acti
 export function Navigation() {
   const current = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [overPhoto, setOverPhoto] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => setOpen(false), [current]);
 
+  // frosted after a little scroll; clear over photo bands ([data-nav-tone="photo"]). One rAF per scroll burst.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setScrolled(y > 40);
+      const navBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      const photo = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-tone="photo"]')).some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= navBottom && r.bottom >= navBottom;
+      });
+      setOverPhoto(photo);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [current]);
 
   return (
     <header
       data-reveal="nav"
       className={cn(
         "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ease-esprit",
-        scrolled || open
-          ? "border-esprit-line bg-[var(--esprit-glass-fill)] backdrop-blur-[20px] backdrop-saturate-[1.2]"
+        open || (scrolled && !overPhoto)
+          ? "border-esprit-line bg-[var(--esprit-glass-fill)] backdrop-blur-[12px]"
           : "border-transparent bg-transparent",
       )}
     >
@@ -47,7 +68,7 @@ export function Navigation() {
                   href={l.href}
                   prefetch={false}
                   aria-current={current === l.href ? "page" : undefined}
-                  className="text-esprit-ivory/75 transition-colors duration-300 hover:text-esprit-ivory aria-[current=page]:text-esprit-ivory"
+                  className="inline-flex min-h-11 items-center text-esprit-ivory/90 transition-colors duration-300 hover:text-esprit-ivory aria-[current=page]:text-esprit-ivory"
                 >
                   {l.label}
                 </Link>
@@ -64,7 +85,7 @@ export function Navigation() {
             aria-expanded={open}
             aria-controls="esprit-mobile-nav"
             onClick={() => setOpen((v) => !v)}
-            className="flex h-10 w-10 flex-col items-end justify-center gap-1.5 rounded-[var(--esprit-radius-md)] border border-esprit-line px-2.5 md:hidden"
+            className="flex h-11 w-11 flex-col items-end justify-center gap-1.5 rounded-[var(--esprit-radius-md)] border border-esprit-line px-2.5 md:hidden"
           >
             <span className={cn("h-px w-[18px] bg-esprit-ivory transition-transform duration-300", open && "translate-y-[3.5px] rotate-45")} />
             <span className={cn("h-px bg-esprit-ivory transition-all duration-300", open ? "w-[18px] -translate-y-[3.5px] -rotate-45" : "w-3")} />
@@ -77,7 +98,7 @@ export function Navigation() {
           <ul className="flex flex-col font-ui text-sm font-medium">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} prefetch={false} onClick={() => setOpen(false)} className="block py-3.5 text-esprit-ivory/85">
+                <Link href={l.href} prefetch={false} onClick={() => setOpen(false)} className="block py-3.5 text-esprit-ivory/95">
                   {l.label}
                 </Link>
               </li>

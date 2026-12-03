@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { CONTACT } from "@/content/copy";
 import { cn } from "@/lib/cn";
+import { submitBooking } from "@/lib/booking";
 
 type Key = keyof typeof CONTACT.form.fields;
 type Values = Record<Key, string>;
@@ -20,25 +21,51 @@ function validate(v: Values) {
 
 const REQUIRED: Partial<Record<Key, boolean>> = { name: true, date: true };
 
+/** A short horizontal shake on fields that failed (Web Animations API, skipped under reduced motion). */
+function shake(ids: string[]) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const id of ids) {
+    document.getElementById(id)?.animate(
+      [{ transform: "translateX(0)" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(0)" }],
+      { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }
+}
+
 export function BookingForm() {
   const { fields, requiredNote, privacy, submit, success, error } = CONTACT.form;
   const uid = useId();
   const [values, setValues] = useState<Values>(EMPTY);
   const [invalid, setInvalid] = useState<Set<Key>>(new Set());
-  const [status, setStatus] = useState<"idle" | "error" | "sent">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "error" | "sent">("idle");
+  const [trap, setTrap] = useState(""); // honeypot: people never see or fill this field
 
   const set = (k: Key) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setValues((v) => ({ ...v, [k]: e.target.value }));
     if (invalid.has(k)) setInvalid((s) => { const n = new Set(s); n.delete(k); return n; });
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (status === "sending") return;
     const bad = validate(values);
     setInvalid(bad);
-    if (bad.size) { setStatus("error"); return; }
-    // TODO(wiring): send to the booking inbox / CRM. No endpoint has been provided yet.
-    setStatus("sent");
+    if (bad.size) {
+      setStatus("error");
+      shake([...bad].map((k) => `${uid}-${k}`));
+      // move focus to the first failing field, in visual order
+      const first = (["name", "phone", "email", "date"] as Key[]).find((k) => bad.has(k));
+      if (first) document.getElementById(`${uid}-${first}`)?.focus();
+      return;
+    }
+    if (trap) {
+      // a bot filled the hidden field: look successful, send nothing
+      setStatus("sent");
+      return;
+    }
+    setStatus("sending");
+    const result = await submitBooking(values);
+    setStatus(result.ok ? "sent" : "error");
   };
 
   if (status === "sent") {
@@ -64,7 +91,7 @@ export function BookingForm() {
           {fields[k].label}
         </label>
         {opts.multiline ? (
-          <textarea id={id} name={k} value={values[k]} onChange={set(k)} placeholder={fields[k].placeholder} aria-invalid={isBad || undefined} className={cls} />
+          <textarea id={id} name={k} value={values[k]} onChange={set(k)} placeholder={fields[k].placeholder} aria-invalid={isBad || undefined} aria-describedby={isBad ? `${uid}-error` : undefined} className={cls} />
         ) : (
           <input
             id={id}
@@ -76,6 +103,7 @@ export function BookingForm() {
             autoComplete={opts.autoComplete}
             aria-required={REQUIRED[k] || undefined}
             aria-invalid={isBad || undefined}
+            aria-describedby={isBad ? `${uid}-error` : undefined}
             className={cls}
           />
         )}
@@ -84,7 +112,7 @@ export function BookingForm() {
   };
 
   return (
-    <form noValidate onSubmit={onSubmit} className="esprit-glass p-[clamp(24px,3.5vw,48px)]">
+    <form noValidate onSubmit={onSubmit} aria-busy={status === "sending" || undefined} className="esprit-glass relative p-[clamp(24px,3.5vw,48px)]">
       <div className="grid gap-6 md:grid-cols-2">
         {field("name", { autoComplete: "name", span: true })}
         {field("phone", { type: "tel", autoComplete: "tel" })}
@@ -97,15 +125,25 @@ export function BookingForm() {
       <p className="mt-6 text-[13px] leading-[1.7] text-esprit-muted">{requiredNote}</p>
       <p className="mt-1 text-[13px] leading-[1.7] text-esprit-muted">{privacy}</p>
 
+      {/* honeypot, off-screen and out of the tab order */}
+      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor={`${uid}-company`}>Company</label>
+        <input id={`${uid}-company`} name="company" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+      </div>
+
       {status === "error" && (
-        <p role="alert" className="mt-6 text-[14px] text-[#D9958A]">{error}</p>
+        <p id={`${uid}-error`} role="alert" className="mt-6 text-[14px] text-[#D9958A]">{error}</p>
       )}
 
       <button
         type="submit"
-        className="mt-8 inline-flex items-center justify-center rounded-[var(--esprit-radius-md)] border border-[rgba(233,216,200,0.45)] bg-esprit-champagne px-[26px] py-[17px] font-ui text-[13px] font-semibold tracking-[0.02em] text-esprit-obsidian shadow-[var(--esprit-shadow-deep)] transition-[transform,box-shadow] duration-300 ease-esprit hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(233,216,200,0.55),0_0_48px_6px_var(--esprit-glow),var(--esprit-shadow-deep)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--esprit-color-obsidian),0_0_0_3px_var(--esprit-color-ivory)]"
+        disabled={status === "sending"}
+        className="esprit-roll mt-8 inline-flex disabled:cursor-progress disabled:opacity-70 items-center justify-center rounded-[var(--esprit-radius-md)] border border-[rgba(233,216,200,0.45)] bg-esprit-champagne px-[26px] py-[17px] font-ui text-[13px] font-semibold tracking-[0.02em] text-esprit-obsidian shadow-[var(--esprit-shadow-deep)] transition-[transform,box-shadow] duration-300 ease-esprit hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(233,216,200,0.55),0_0_48px_6px_var(--esprit-glow),var(--esprit-shadow-deep)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_var(--esprit-color-obsidian),0_0_0_3px_var(--esprit-color-ivory)]"
       >
-        {submit}
+        <span className="esprit-roll-track">
+          <span className="esprit-roll-line">{submit}</span>
+          <span aria-hidden className="esprit-roll-line">{submit}</span>
+        </span>
       </button>
     </form>
   );

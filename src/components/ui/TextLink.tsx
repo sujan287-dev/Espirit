@@ -7,7 +7,7 @@ export function TextLink({ href, children, className }: { href: string; children
     <Link
       href={href}
       className={cn(
-        "group inline-flex items-center gap-3 font-ui text-[13px] font-medium tracking-[0.04em] text-esprit-ivory",
+        "group inline-flex min-h-11 items-center gap-3 font-ui text-[13px] font-medium tracking-[0.04em] text-esprit-ivory",
         "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-esprit-ivory focus-visible:ring-offset-4 focus-visible:ring-offset-esprit-obsidian",
         className,
       )}

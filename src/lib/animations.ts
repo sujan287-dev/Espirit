@@ -41,3 +41,8 @@ export const orbState = { intro: 0, scroll: 0, idle: 0 };
 
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Tells the pre-paint failsafe in layout.tsx that GSAP took over, so `.js-motion` hiding stays. */
+export const markMotionReady = () => {
+  if (typeof window !== "undefined") (window as unknown as { __espritMotion?: boolean }).__espritMotion = true;
+};

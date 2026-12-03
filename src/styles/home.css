@@ -1,0 +1,108 @@
+/*
+ * Home motion + lighting styles. One palette for the whole site (esprit-tokens.css, unchanged).
+ * "Brighter" is done with light and area: lit burgundy sections, a warmer hero glow, brighter photographs.
+ * Every colour here is a palette token or a mix of palette tokens (color-mix), never a new hue.
+ */
+:root {
+  /* a lit burgundy: black-cherry pulled toward burgundy, for sections that should feel warm instead of black */
+  --esprit-color-lit: color-mix(in srgb, var(--esprit-color-black-cherry) 55%, var(--esprit-color-burgundy));
+  --esprit-color-lit-soft: color-mix(in srgb, var(--esprit-color-black-cherry) 78%, var(--esprit-color-burgundy));
+}
+
+/* ---------- lighting ---------- */
+/* champagne type on the brightest burgundy measures 4.48:1, just under AA. Inside lit bands, lift it 12% toward pearl
+   (5.07:1 on the lit peak; obsidian on it stays 7.4:1 for buttons). Same hue, palette mix only. */
+.esprit-lit, .esprit-warm { --esprit-color-champagne: color-mix(in srgb, #C18B72 88%, var(--esprit-color-pearl)); }
+
+/* section band that glows burgundy in the middle and melts into obsidian at both ends */
+.esprit-lit {
+  background: linear-gradient(
+    180deg,
+    var(--esprit-color-obsidian) 0%,
+    var(--esprit-color-black-cherry) 5%,
+    var(--esprit-color-lit-soft) 30%,
+    var(--esprit-color-lit) 55%,
+    var(--esprit-color-black-cherry) 95%,
+    var(--esprit-color-obsidian) 100%
+  );
+}
+/* same melt-in/melt-out as .esprit-lit (so neighbouring sections never meet at a hard edge), with a warm light on top */
+.esprit-warm {
+  background:
+    radial-gradient(60% 50% at 78% 38%, rgba(193, 139, 114, 0.16), transparent 70%),
+    linear-gradient(
+      180deg,
+      var(--esprit-color-obsidian) 0%,
+      var(--esprit-color-black-cherry) 5%,
+      var(--esprit-color-lit-soft) 35%,
+      var(--esprit-color-lit-soft) 65%,
+      var(--esprit-color-black-cherry) 95%,
+      var(--esprit-color-obsidian) 100%
+    );
+}
+
+/* ---------- hero ---------- */
+.hm-hero-bg {
+  background:
+    radial-gradient(58% 70% at 74% 46%, rgba(118, 45, 67, 0.9) 0%, rgba(118, 45, 67, 0) 64%),
+    radial-gradient(34% 42% at 75% 44%, rgba(193, 139, 114, 0.3) 0%, rgba(193, 139, 114, 0) 72%),
+    radial-gradient(55% 60% at 8% 98%, var(--esprit-color-lit) 0%, rgba(53, 21, 34, 0) 70%),
+    linear-gradient(118deg, var(--esprit-color-black-cherry) 0%, var(--esprit-color-lit-soft) 58%, var(--esprit-color-lit) 100%);
+}
+.hm-hero-glow {
+  background: radial-gradient(closest-side, rgba(193, 139, 114, 0.5), rgba(118, 45, 67, 0.4) 55%, rgba(118, 45, 67, 0) 100%);
+}
+/* CSS orb: the no-WebGL / reduced-motion still, and what paints first. Same palette as the live glass sphere. */
+.hm-orb-still {
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 36% 30%, rgba(246, 238, 231, 0.9) 0 5%, rgba(246, 238, 231, 0) 20%),
+    radial-gradient(circle at 50% 52%, var(--esprit-color-champagne) 0 15%, rgba(193, 139, 114, 0.55) 30%, rgba(193, 139, 114, 0) 54%),
+    radial-gradient(circle at 50% 50%, rgba(118, 45, 67, 0.6), rgba(53, 21, 34, 0.88) 72%, rgba(22, 13, 18, 0.92) 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(233, 216, 200, 0.5),
+    inset 0 0 70px rgba(193, 139, 114, 0.28),
+    0 0 110px 14px rgba(193, 139, 114, 0.26);
+}
+
+/* ---------- split text ---------- */
+.hm-split-mask { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.hm-char { display: inline-block; }
+/* scrubbed headline: words start dim, light up as you scroll */
+.hm-word { display: inline-block; }
+
+/* ---------- cards ---------- */
+.hm-card {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--esprit-line);
+  background: linear-gradient(180deg, var(--esprit-color-lit-soft), var(--esprit-color-black-cherry));
+  box-shadow: inset 0 1px 0 rgba(233, 216, 200, 0.12), var(--esprit-shadow-deep);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--esprit-ease), box-shadow 500ms var(--esprit-ease), border-color 400ms;
+}
+.hm-card:hover {
+  border-color: rgba(193, 139, 114, 0.55);
+  box-shadow: inset 0 1px 0 rgba(233, 216, 200, 0.2), 0 0 60px -10px var(--esprit-glow), var(--esprit-shadow-deep);
+}
+.hm-card-glare {
+  pointer-events: none; position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity 400ms;
+  background: radial-gradient(360px circle at var(--hx, 50%) var(--hy, 50%), rgba(246, 238, 231, 0.3), transparent 60%);
+  mix-blend-mode: soft-light;
+}
+.hm-card:hover .hm-card-glare { opacity: 1; }
+.hm-card-img { transition: transform 1200ms var(--esprit-ease); }
+.hm-card:hover .hm-card-img { transform: scale(1.06); }
+.hm-card-rule { height: 1px; background: var(--esprit-line); position: relative; overflow: hidden; }
+.hm-card-rule::after { content: ""; position: absolute; inset: 0; background: var(--esprit-color-champagne); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--esprit-ease); }
+.hm-card:hover .hm-card-rule::after { transform: scaleX(1); }
+
+/* visit sequence in scrub mode: no CSS loop, GSAP owns opacity and clip */
+.hm-scrubbed .esprit-seq-frame { animation: none !important; }
+
+/* touch / small screens: no tilt */
+@media (hover: none) { .hm-card { transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { .hm-card, .hm-card-img { transition: none; } .hm-card { transform: none !important; } }
