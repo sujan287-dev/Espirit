@@ -6,3 +6,6 @@ out/
 .env*.local
 tsconfig.tsbuildinfo
 .claude-brief.md
+.next-verify/
+test-results/
+playwright-report/
