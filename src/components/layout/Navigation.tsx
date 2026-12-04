@@ -23,7 +23,7 @@ export const BOOKING_HREF = ROUTES.book; // the Contact form is the booking acti
 export function Navigation() {
   const current = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [tone, setTone] = useState<string | null>(null); // data-nav-tone of the band under the nav
+  const [overPhoto, setOverPhoto] = useState(false);
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false); // the menu panel is in the DOM (also while it plays its exit)
   const toggle = useRef<HTMLButtonElement>(null);
@@ -93,8 +93,7 @@ export function Navigation() {
     return () => ro.disconnect();
   }, [current]);
 
-  // Frosted after a little scroll; clear over photo bands ([data-nav-tone="photo"]); a plain dark fill over the
-  // moving hero photo ([data-nav-tone="solid"]), where a live blur would be redrawn every frame. One rAF per burst.
+  // frosted after a little scroll; clear over photo bands ([data-nav-tone="photo"]). One rAF per scroll burst.
   useEffect(() => {
     let frame = 0;
     const update = () => {
@@ -102,11 +101,11 @@ export function Navigation() {
       const y = window.scrollY;
       setScrolled(y > 40);
       const navBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-      const band = Array.from(document.querySelectorAll<HTMLElement>("[data-nav-tone]")).find((el) => {
+      const photo = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-tone="photo"]')).some((el) => {
         const r = el.getBoundingClientRect();
         return r.top <= navBottom && r.bottom >= navBottom;
       });
-      setTone(band?.dataset.navTone ?? null);
+      setOverPhoto(photo);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -132,11 +131,9 @@ export function Navigation() {
       data-reveal="nav"
       className={cn(
         "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-(--esprit-dur-base) ease-standard",
-        open || (scrolled && tone === null)
+        open || (scrolled && !overPhoto)
           ? "border-esprit-line bg-[var(--esprit-glass-fill)] backdrop-blur-[12px]"
-          : scrolled && tone === "solid"
-            ? "border-esprit-line bg-esprit-obsidian"
-            : "border-transparent bg-transparent",
+          : "border-transparent bg-transparent",
       )}
     >
       <div className="mx-auto flex h-[var(--esprit-nav-height)] max-w-[var(--esprit-content-max)] items-center justify-between px-[var(--esprit-page-padding)]">
