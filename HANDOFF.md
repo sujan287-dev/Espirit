@@ -15,6 +15,7 @@ This covers how the site is built, how to change it safely, and what to check be
   - Save-Data is off.
 
   Otherwise a CSS still of the orb is shown, and that still is always underneath the live orb anyway. The still floats slowly (`.hm-orb-float`, off under reduced motion), so the hero never sits frozen.
+- **Hero on phones.** One screen tall (`100svh`, floor 600px); the orb fills the space under the buttons and the still matches its size (61% of the scene height). Held sideways (`short:` variant in `globals.css`: landscape, height ≤ 520px) the copy sits left and the orb right. On touch screens the hero, room and closing scrubs follow the finger 1:1 (`scrub.direct`); mouse and trackpad keep the 0.6s catch-up.
 - **Rive.** Not used. The site has no stateful vector asset, and none was commissioned. See section 4 if one is added later.
 
 ```
