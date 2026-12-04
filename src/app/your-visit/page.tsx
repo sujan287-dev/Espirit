@@ -5,8 +5,9 @@ import { Heading } from "@/components/sections/Heading";
 import { StepItem } from "@/components/sections/StepItem";
 import { CloseCTA } from "@/components/sections/CloseCTA";
 import { SEO, VISIT } from "@/content/copy";
+import { pageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = SEO.visit;
+export const metadata: Metadata = pageMetadata(SEO.visit, "/your-visit");
 
 export default function VisitPage() {
   const { hero, steps, notes, close } = VISIT;

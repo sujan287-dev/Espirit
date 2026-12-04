@@ -6,8 +6,9 @@ import { CloseCTA } from "@/components/sections/CloseCTA";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Annotation } from "@/components/ui/Annotation";
 import { SEO, SERVICES } from "@/content/copy";
+import { pageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = SEO.services;
+export const metadata: Metadata = pageMetadata(SEO.services, "/services");
 
 export default function ServicesPage() {
   const { hero, items, close, editorNote } = SERVICES;
