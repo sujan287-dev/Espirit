@@ -43,7 +43,7 @@ export function HeroScene() {
     <div
       aria-hidden
       data-scroll="scene"
-      className="pointer-events-none absolute z-[1] right-[-12%] top-[222px] h-[560px] w-[124%] md:right-0 md:top-0 md:h-full md:w-[var(--esprit-hero-scene)]"
+      className="pointer-events-none absolute inset-0 z-[1] max-md:landscape:top-[var(--esprit-nav-height)]"
     >
       <div data-reveal="orb" className="absolute inset-0">
       <div className="absolute inset-0 opacity-[0.92] md:opacity-100">
@@ -57,7 +57,7 @@ export function HeroScene() {
         width={1024}
         height={1024}
         fetchPriority="high"
-        className={`absolute left-1/2 top-1/2 aspect-square w-[min(88vh,96%)] -translate-x-1/2 -translate-y-1/2 object-cover mix-blend-lighten transition-opacity duration-[1200ms] ease-esprit [mask-image:radial-gradient(circle,#000_44%,transparent_69%)] ${ready ? "opacity-0" : "opacity-100"}`}
+        className={`absolute left-1/2 top-1/2 aspect-square h-[86%] w-auto max-w-[92%] -translate-x-1/2 -translate-y-1/2 object-cover mix-blend-lighten transition-opacity duration-[1200ms] ease-esprit [mask-image:radial-gradient(circle,#000_44%,transparent_69%)] md:h-auto md:max-w-none md:w-[min(88vh,96%)] ${ready ? "opacity-0" : "opacity-100"}`}
       />
       </div>
       </div>
