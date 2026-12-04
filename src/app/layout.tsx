@@ -4,27 +4,30 @@ import "./globals.css";
 import { Navigation } from "@/components/layout/Navigation";
 import { Footer } from "@/components/layout/Footer";
 import { PageMotion } from "@/components/animation/PageMotion";
-import { SEO } from "@/content/copy";
-import { pageMetadata, SITE_URL } from "@/lib/site-metadata";
+import { CONTACT, FOOTER } from "@/content/copy";
+import { SITE_URL, pageMetadata } from "@/lib/site";
 
+// Only the weights the site sets: display and body type are always regular (400); UI labels use Inter 400/500/600.
 const display = Cormorant_Garamond({
-  subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"],
+  subsets: ["latin"], weight: ["400"], style: ["normal", "italic"],
   variable: "--esprit-font-display-face", display: "swap",
 });
-const body = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--esprit-font-body-face", display: "swap" });
+const body = Manrope({ subsets: ["latin"], weight: ["400"], variable: "--esprit-font-body-face", display: "swap" });
 const ui = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--esprit-font-ui-face", display: "swap" });
 
-// Home title and description stay the existing SEO strings. Social cards reuse them.
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  applicationName: "Esprit",
-  ...pageMetadata(SEO.home, "/"),
-};
+// Copy from /workspace/esprit-spa/copy.md (Home SEO title + meta description). Pages override title/description/OG.
+export const metadata: Metadata = { metadataBase: new URL(SITE_URL), ...pageMetadata("home") };
 
-export const viewport: Viewport = {
-  themeColor: "#160D12",
-  colorScheme: "dark",
+/** Structured data: only published facts (name, site, inbox, city). Add address/phone/hours once they exist. */
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "DaySpa",
+  name: FOOTER.wordmark,
+  url: SITE_URL,
+  email: CONTACT.details.lines[0].text,
+  address: { "@type": "PostalAddress", addressLocality: "Dubai", addressCountry: "AE" },
 };
+export const viewport: Viewport = { themeColor: "#160D12", colorScheme: "dark" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -34,18 +37,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var c=document.documentElement.classList;c.add('js-motion');if(location.pathname==='/')c.add('esprit-intro')}",
+              "var d=document.documentElement,c=d.classList,h=location.pathname==='/';if(!matchMedia('(prefers-reduced-motion: reduce)').matches){c.add('js-motion');if(h)c.add('esprit-intro');setTimeout(function(){if(!window.__espritMotion){c.remove('js-motion','esprit-intro')}},5000)}",
           }}
         />
       </head>
-      <body
-        style={{
-          // map next/font faces onto the Esprit token names
-          ["--esprit-font-display" as string]: "var(--esprit-font-display-face), serif",
-          ["--esprit-font-body" as string]: "var(--esprit-font-body-face), sans-serif",
-          ["--esprit-font-ui" as string]: "var(--esprit-font-ui-face), sans-serif",
-        }}
-      >
+      <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[var(--esprit-radius-md)] focus:bg-esprit-champagne focus:px-5 focus:py-3 focus:font-ui focus:text-sm focus:font-semibold focus:text-esprit-obsidian"
+        >
+          Skip to content
+        </a>
         <Navigation />
         {children}
         <Footer />

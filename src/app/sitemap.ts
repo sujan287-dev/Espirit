@@ -1,12 +1,9 @@
 import type { MetadataRoute } from "next";
-import { ROUTES } from "@/content/copy";
-import { SITE_URL } from "@/lib/site-metadata";
-
-const PATHS = [ROUTES.home, ROUTES.services, ROUTES.about, ROUTES.visit, ROUTES.contact];
+import { SITE_URL, SITEMAP_PATHS } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PATHS.map((path) => ({
-    url: path === "/" ? SITE_URL : `${SITE_URL}${path}`,
+  return SITEMAP_PATHS.map((path) => ({
+    url: `${SITE_URL}${path === "/" ? "" : path}`,
     changeFrequency: "monthly",
     priority: path === "/" ? 1 : 0.7,
   }));

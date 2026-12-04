@@ -2,13 +2,16 @@ import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
 import { CTA, ROUTES } from "@/content/copy";
+import { live } from "@/lib/live";
 
 type Props = { headline: string; subline: string; body?: string; image?: string };
 
 /** Closing call to action: large type, wide margins, optional still in later light. */
-export function CloseCTA({ headline, subline, body, image }: Props) {
+export function CloseCTA({ headline, subline: rawSubline, body: rawBody, image }: Props) {
+  const subline = live(rawSubline);
+  const body = live(rawBody);
   return (
-    <section className="relative isolate overflow-hidden bg-esprit-obsidian py-[clamp(120px,14vw,220px)]">
+    <section data-nav-tone={image ? "photo" : undefined} className="relative isolate overflow-hidden bg-esprit-obsidian py-[clamp(120px,14vw,220px)]">
       {image ? (
         <div aria-hidden className="absolute inset-0 -z-10">
           <div data-parallax className="absolute inset-[-10%_0]">
@@ -22,10 +25,10 @@ export function CloseCTA({ headline, subline, body, image }: Props) {
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-esprit-obsidian to-transparent" />
       <Container>
         <div className="max-w-[720px]">
-          <h2 data-animate className="m-0 font-display text-[clamp(54px,7.2vw,104px)] font-normal leading-[0.96] tracking-[-0.03em]">
+          <h2 data-ink className="m-0 font-display text-[clamp(54px,7.2vw,104px)] font-normal leading-[0.96] tracking-[-0.03em]">
             {headline}
           </h2>
-          <p data-animate className="mt-7 max-w-[480px] text-[clamp(15px,1.18vw,17px)] leading-[1.8] text-esprit-muted">{subline}</p>
+          {subline && <p data-animate className="mt-7 max-w-[480px] text-[clamp(15px,1.18vw,17px)] leading-[1.8] text-esprit-muted">{subline}</p>}
           {body && <p data-animate className="mt-4 max-w-[480px] text-[clamp(15px,1.18vw,17px)] leading-[1.8] text-esprit-muted">{body}</p>}
           <div data-animate className="mt-10">
             <Button href={ROUTES.book}>{CTA}</Button>

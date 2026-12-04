@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { live } from "@/lib/live";
 
 type Props = {
   headline: string;
@@ -15,11 +16,13 @@ const sizes = {
   support: "text-[clamp(28px,2.9vw,42px)] leading-[1.08] tracking-[-0.01em]",
 };
 
-/** Headline + subline + body, each a separate reveal step. */
-export function Heading({ headline, subline, body, as: Tag = "h2", size = "section", className }: Props) {
+/** Headline (inks in word by word on scroll), subline and body. Placeholder sentences are dropped (lib/live). */
+export function Heading({ headline, subline: rawSubline, body: rawBody, as: Tag = "h2", size = "section", className }: Props) {
+  const subline = live(rawSubline);
+  const body = live(rawBody);
   return (
     <div className={cn("max-w-[640px]", className)}>
-      <Tag data-animate className={cn("m-0 font-display font-normal text-esprit-ivory", sizes[size])}>
+      <Tag data-ink className={cn("m-0 font-display font-normal text-esprit-ivory", sizes[size])}>
         {headline}
       </Tag>
       {subline && (

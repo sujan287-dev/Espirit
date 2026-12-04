@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/esprit-tokens.css";
+@import "../styles/home.css";
 
 /* Expose Esprit tokens to Tailwind utilities (bg-esprit-obsidian, font-display, ease-esprit…) */
 @theme inline {
@@ -11,15 +12,26 @@
   --color-esprit-muted: var(--esprit-color-muted);
   --color-esprit-pearl: var(--esprit-color-pearl);
   --color-esprit-line: var(--esprit-line);
+  --color-esprit-error: var(--esprit-color-error);
+  --color-esprit-error-line: var(--esprit-color-error-line);
   --font-display: var(--esprit-font-display);
   --font-body: var(--esprit-font-body);
   --font-ui: var(--esprit-font-ui);
   --ease-esprit: var(--esprit-ease);
+  --ease-standard: var(--esprit-ease-standard);
+  --ease-emphasized: var(--esprit-ease-emphasized);
+  --ease-decelerate: var(--esprit-ease-decelerate);
+  --ease-accelerate: var(--esprit-ease-accelerate);
   --radius-esprit: var(--esprit-radius-md);
 }
 
 html { background: var(--esprit-color-obsidian); color-scheme: dark; }
 body {
+  /* map the next/font faces (set as variables on <html>) onto the Esprit token names.
+     Lives here, not in an inline style on <body>, so server and client markup always match. */
+  --esprit-font-display: var(--esprit-font-display-face), serif;
+  --esprit-font-body: var(--esprit-font-body-face), sans-serif;
+  --esprit-font-ui: var(--esprit-font-ui-face), sans-serif;
   margin: 0;
   background: var(--esprit-color-obsidian);
   color: var(--esprit-color-ivory);
@@ -27,35 +39,58 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3 { text-wrap: balance; }
+
+/* Visible keyboard focus everywhere. In @layer base so component utilities (Button, TextLink) can still override it. */
+@layer base {
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--esprit-color-champagne);
+    outline-offset: 4px;
+  }
+  input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--esprit-color-champagne);
+    outline-offset: 2px;
+  }
+}
 ::selection { background: var(--esprit-color-champagne); color: var(--esprit-color-obsidian); }
 
 /* Hidden-before-reveal states apply only when JS + motion are available (class set in <head>) */
 .esprit-intro [data-reveal] { opacity: 0; }          /* Home hero entrance */
 .js-motion [data-animate] { opacity: 0; }             /* scroll reveals (PageMotion) */
 .js-motion [data-mask] { clip-path: inset(100% 0 0 0); }
+.js-motion [data-rule] { transform: scaleX(0); }      /* hairlines draw in (PageMotion) */
+[data-rule] { transform-origin: left center; }
 
 /* shared surfaces */
 .esprit-glass {
   background: var(--esprit-glass-fill);
   border: 1px solid var(--esprit-line);
   border-radius: var(--esprit-radius-lg);
-  backdrop-filter: blur(22px) saturate(1.1);
-  -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: inset 0 1px 0 rgba(233, 216, 200, 0.1), var(--esprit-shadow-deep);
 }
 .esprit-divider { height: 1px; background: linear-gradient(90deg, rgba(193,139,114,0), rgba(193,139,114,0.45), rgba(193,139,114,0)); background-clip: content-box; }
 
+/* rolling label on hover (submit button): the line slides up and an identical copy rolls in from below */
+.esprit-roll-track { display: inline-grid; overflow: hidden; height: 1.2em; line-height: 1.2em; }
+.esprit-roll-line { display: block; transition: transform var(--esprit-dur-base) var(--esprit-ease); }
+.esprit-roll:hover .esprit-roll-line, .esprit-roll:focus-visible .esprit-roll-line { transform: translateY(-100%); }
+
+/* letter mask for [data-rise] (footer wordmark) */
+.esprit-rise { display: inline-block; overflow: hidden; padding-bottom: 0.3em; }
+
 /* slow light shift on inner-page heroes ("almost no motion") */
 @keyframes esprit-light { 0%, 100% { opacity: 0.55; transform: translate3d(0,0,0); } 50% { opacity: 1; transform: translate3d(-3%,2%,0); } }
-.esprit-light-drift { animation: esprit-light 14s var(--esprit-ease) infinite; }
+.esprit-light-drift { animation: esprit-light var(--esprit-ambient-light) var(--esprit-ease) infinite; }
 
 /* Home "What to expect": four stills, slow crossfade, 16s loop, opacity only */
 @keyframes esprit-seq { 0% { opacity: 0; } 6%, 25% { opacity: 1; } 31%, 100% { opacity: 0; } }
-.esprit-seq-frame { opacity: 0; animation: esprit-seq 16s linear infinite; }
+.esprit-seq-frame { opacity: 0; animation: esprit-seq var(--esprit-ambient-sequence) linear infinite; }
 .esprit-seq-frame:first-child { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .esprit-roll-line { transform: none !important; }
   .esprit-light-drift, .esprit-seq-frame { animation: none !important; }
   .esprit-seq-frame:not(:first-child) { opacity: 0; }
 }

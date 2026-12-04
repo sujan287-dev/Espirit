@@ -1,15 +1,35 @@
 "use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Lightformer, MeshDistortMaterial, MeshTransmissionMaterial } from "@react-three/drei";
+import { Environment, Lightformer, MeshDistortMaterial, MeshTransmissionMaterial, PerformanceMonitor } from "@react-three/drei";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { ORB_MOTION, orbState } from "@/lib/animations";
+import { ORB_MOTION, orbState } from "@/motion/hero";
 
 const CHAMPAGNE = new THREE.Color("#C18B72");
 const BURGUNDY = new THREE.Color("#762D43");
-/** fills what the glass refracts beyond the backdrop glow, so the rim never samples empty black */
-const GLASS_BACKDROP = new THREE.Color("#2A111C");
+/** fills what the glass refracts beyond the backdrop glow, so the rim never samples empty black (black-cherry token) */
+const GLASS_BACKDROP = new THREE.Color("#351522");
+
+/**
+ * Quality tiers. Low starts on small screens and modest hardware, and is where a high-tier device lands if it cannot
+ * hold the frame rate (PerformanceMonitor, once). Software is for WebGL drawn on the CPU (no usable GPU, or hardware
+ * acceleration off): the lightest glass and fewer pixels, so the orb still moves without stalling the page. The look
+ * is the same; the glass samples less and the spheres and particle field are lighter.
+ */
+const QUALITY = {
+  high: { dpr: [1, 1.75] as [number, number], samples: 6, resolution: 768, segments: 96, particles: 160 },
+  low: { dpr: [1, 1.25] as [number, number], samples: 3, resolution: 384, segments: 64, particles: 80 },
+  software: { dpr: [0.75, 0.75] as [number, number], samples: 2, resolution: 256, segments: 48, particles: 80 },
+};
+type Tier = keyof typeof QUALITY;
+
+function initialTier(software: boolean): Tier {
+  if (software) return "software";
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const small = window.matchMedia("(max-width: 767px)").matches;
+  return small || (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 ? "low" : "high";
+}
 
 /** Seeded so the particle field is identical on every load. */
 function seededPositions(count: number, inner: number, outer: number) {
@@ -37,9 +57,10 @@ function Backdrop() {
     c.width = c.height = size;
     const ctx = c.getContext("2d")!;
     const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0, "rgba(193,139,114,0.22)");
-    g.addColorStop(0.3, "rgba(118,45,67,0.32)");
-    g.addColorStop(0.65, "rgba(53,21,34,0.25)");
+    // palette hues only (champagne, burgundy, black-cherry), with more light than the first pass so the orb glows
+    g.addColorStop(0, "rgba(193,139,114,0.5)");
+    g.addColorStop(0.3, "rgba(118,45,67,0.62)");
+    g.addColorStop(0.65, "rgba(53,21,34,0.34)");
     g.addColorStop(1, "rgba(22,13,18,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
@@ -64,8 +85,8 @@ function CoreGlow() {
     c.width = c.height = size;
     const ctx = c.getContext("2d")!;
     const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-    g.addColorStop(0, "rgba(246,214,190,0.9)");
-    g.addColorStop(0.25, "rgba(193,139,114,0.45)");
+    g.addColorStop(0, "rgba(246,214,190,0.98)");
+    g.addColorStop(0.25, "rgba(193,139,114,0.62)");
     g.addColorStop(1, "rgba(193,139,114,0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
@@ -81,9 +102,9 @@ function CoreGlow() {
   );
 }
 
-function Particles() {
+function Particles({ count }: { count: number }) {
   const ref = useRef<THREE.Points>(null);
-  const positions = useMemo(() => seededPositions(160, 1.15, 1.95), []);
+  const positions = useMemo(() => seededPositions(count, 1.15, 1.95), [count]);
   useFrame((_, dt) => {
     if (ref.current) ref.current.rotation.y -= dt * 0.02; // drifts against the shell, very slowly
   });
@@ -92,12 +113,13 @@ function Particles() {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial size={0.018} color="#E9C9B4" transparent opacity={0.7} depthWrite={false} sizeAttenuation />
+      <pointsMaterial size={0.018} color="#E9C9B4" transparent opacity={0.85} depthWrite={false} sizeAttenuation />
     </points>
   );
 }
 
-function Sculpture() {
+function Sculpture({ tier }: { tier: Tier }) {
+  const q = QUALITY[tier];
   const group = useRef<THREE.Group>(null);
   const shell = useRef<THREE.Mesh>(null);
   const tilt = useRef(new THREE.Vector2());
@@ -120,18 +142,20 @@ function Sculpture() {
     // damped pointer tilt
     tilt.current.x = THREE.MathUtils.damp(tilt.current.x, state.pointer.y * ORB_MOTION.pointerTilt, ORB_MOTION.pointerDamping, dt);
     tilt.current.y = THREE.MathUtils.damp(tilt.current.y, state.pointer.x * ORB_MOTION.pointerTilt, ORB_MOTION.pointerDamping, dt);
-    g.rotation.set(-tilt.current.x, tilt.current.y, 0);
+    // scroll turns the sculpture a further half turn while the hero scrolls away
+    g.rotation.set(-tilt.current.x, tilt.current.y + scroll * Math.PI * 0.6, 0);
   });
 
   return (
     <group ref={group}>
       {/* thick refractive outer shell */}
       <mesh ref={shell}>
-        <sphereGeometry args={[1, 96, 96]} />
+        <sphereGeometry args={[1, q.segments, q.segments]} />
         <MeshTransmissionMaterial
+          key={tier}
           background={GLASS_BACKDROP}
-          samples={6}
-          resolution={768}
+          samples={q.samples}
+          resolution={q.resolution}
           thickness={0.22}
           roughness={0}
           ior={1.22}
@@ -148,12 +172,12 @@ function Sculpture() {
       </mesh>
       {/* smaller glowing champagne core, suspended in the centre */}
       <mesh>
-        <sphereGeometry args={[0.36, 96, 96]} />
+        <sphereGeometry args={[0.36, q.segments, q.segments]} />
         {/* slow surface wobble so the core reads as suspended liquid */}
-        <MeshDistortMaterial color={CHAMPAGNE} emissive={CHAMPAGNE} emissiveIntensity={0.9} roughness={0.12} metalness={0.55} distort={0.22} speed={0.8} />
+        <MeshDistortMaterial color={CHAMPAGNE} emissive={CHAMPAGNE} emissiveIntensity={1.35} roughness={0.12} metalness={0.55} distort={0.22} speed={0.8} />
       </mesh>
       <CoreGlow />
-      <pointLight color={CHAMPAGNE} intensity={2.2} distance={3.5} decay={2} />
+      <pointLight color={CHAMPAGNE} intensity={3.4} distance={4.5} decay={2} />
     </group>
   );
 }
@@ -167,10 +191,24 @@ function FrameGate({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-/** Live orb. Never mounted under prefers-reduced-motion (HeroScene shows the still instead). */
-export default function GlassOrb({ onReady }: { onReady: () => void }) {
+type Props = {
+  /** real frames have rendered: the still can fade out */
+  onReady: () => void;
+  /** the GPU dropped the WebGL context (driver reset, memory pressure): fall back to the still */
+  onLost: () => void;
+  /** WebGL is software-rendered (no usable GPU, or hardware acceleration off): use the software tier */
+  software?: boolean;
+};
+
+/**
+ * Live orb. Never mounted under prefers-reduced-motion, without WebGL, or with Save-Data (HeroScene shows the CSS
+ * still instead). Software-rendered WebGL gets it too, on the software tier, so the hero still moves there. Owns its render loop: continuous motion is read from orbState in useFrame through refs, so no
+ * React state changes per frame. The only state here is visibility and the quality tier, each changing rarely.
+ */
+export default function GlassOrb({ onReady, onLost, software = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
+  const [tier, setTier] = useState<Tier>(() => initialTier(software));
 
   // stop rendering entirely once the hero is off screen (GPU budget)
   useEffect(() => {
@@ -184,25 +222,29 @@ export default function GlassOrb({ onReady }: { onReady: () => void }) {
   return (
     <div ref={host} className="absolute inset-0">
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={QUALITY[tier].dpr}
         frameloop={visible ? "always" : "never"}
         camera={{ position: [0, 0, 5.2], fov: 35 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        // no failIfMajorPerformanceCaveat: Chrome sets that caveat on many working Windows GPUs, and the orb then never started
+        gl={{ antialias: !software, alpha: true, powerPreference: "default" }}
+        onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost, { once: true })}
       >
-        <ambientLight intensity={0.25} color="#5B3540" />
-        <directionalLight position={[-3, 3, 4]} intensity={1.4} color="#F1C9B1" />
-        <pointLight position={[2.5, -1.5, -2]} intensity={6} color={BURGUNDY} distance={8} />
+        {/* below 45 fps for a sustained stretch: drop to the low tier, once (never back up, so it cannot flip-flop) */}
+        <PerformanceMonitor bounds={(hz) => [45, hz > 90 ? 90 : 60]} onDecline={() => setTier((t) => (t === "high" ? "low" : t))} />
+        <ambientLight intensity={0.6} color="#5B3540" />
+        <directionalLight position={[-3, 3, 4]} intensity={2.2} color="#F1C9B1" />
+        <pointLight position={[2.5, -1.5, -2]} intensity={8} color={BURGUNDY} distance={8} />
         {/* studio softboxes only feed reflections; no HDR file to download */}
         <Environment resolution={256} frames={1}>
-          <color attach="background" args={["#1a0c13"]} />
-          <Lightformer form="circle" intensity={3} color="#F6EEE7" position={[-3, 3, 4]} scale={2.2} />
-          <Lightformer form="ring" intensity={0.9} color="#E9D8C8" position={[0, 0, -5]} scale={7} />
-          <Lightformer form="rect" intensity={1.2} color="#C18B72" position={[4, -1, 2]} scale={[1, 3, 1]} />
-          <Lightformer form="rect" intensity={1.6} color="#762D43" position={[0, -4, -2]} scale={[8, 2, 1]} />
+          <color attach="background" args={["#2a111c"]} />
+          <Lightformer form="circle" intensity={4.2} color="#F6EEE7" position={[-3, 3, 4]} scale={2.4} />
+          <Lightformer form="ring" intensity={1.4} color="#E9D8C8" position={[0, 0, -5]} scale={7} />
+          <Lightformer form="rect" intensity={1.8} color="#C18B72" position={[4, -1, 2]} scale={[1, 3, 1]} />
+          <Lightformer form="rect" intensity={2.2} color="#762D43" position={[0, -4, -2]} scale={[8, 2, 1]} />
         </Environment>
         <Backdrop />
-        <Sculpture />
-        <Particles />
+        <Sculpture tier={tier} />
+        <Particles key={tier} count={QUALITY[tier].particles} />
         <FrameGate onReady={onReady} />
       </Canvas>
     </div>
