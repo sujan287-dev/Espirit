@@ -3,9 +3,9 @@
 import { useLayoutEffect } from "react";
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
 import { ease, gsap, loadScrollTrigger, SplitText } from "@/motion/gsap";
-import { HERO_SEQUENCE as S, orbState } from "@/motion/hero";
+import { HERO_SEQUENCE as S } from "@/motion/hero";
 import { inkWords } from "@/motion/scroll";
-import { ambient, duration, offset, scrub, stagger } from "@/motion/tokens";
+import { duration, offset, scrub, stagger } from "@/motion/tokens";
 import { markMotionReady } from "@/motion/reduced";
 
 const all = (sel: string) => gsap.utils.toArray<HTMLElement>(sel);
@@ -28,8 +28,8 @@ const DOT_FADE = 0.2;
 /**
  * Renders nothing. Owns the Home page's page-level motion (GSAP), in one place:
  *
- *  hero    entrance of the nav, orb and calls to action around the headline (whose letters CSS raises from first
- *          paint), orb intro and idle, scroll-out, glow drift
+ *  hero    entrance of the nav and calls to action around the headline (whose letters CSS raises from first
+ *          paint), scroll-out (copy lifts, photo parallax)
  *  words   headings light up word by word as you scroll (scrubbed, never below INK_FLOOR)
  *  fade    sublines, body copy and links rise in once when they reach the screen, then stay put
  *  room    desktop: pinned; the photograph opens from an inset frame to the full column
@@ -54,7 +54,7 @@ export function HomeMotion() {
     mm.add(
       // GSAP calls this only while at least one condition matches. `reduce` and `motion` are complements, so one
       // always does; without `motion`, a narrow screen with motion allowed matches nothing, the entrance never runs
-      // and the hero's nav, orb and calls to action stay hidden.
+      // and the hero's nav and calls to action stay hidden.
       { reduce: "(prefers-reduced-motion: reduce)", motion: "(prefers-reduced-motion: no-preference)", desktop: "(min-width: 768px)" },
       (ctx) => {
         const { reduce, desktop } = ctx.conditions as Record<string, boolean>;
@@ -62,7 +62,6 @@ export function HomeMotion() {
         if (reduce) {
           // final state immediately, no scroll choreography
           root.classList.remove("js-motion", "esprit-intro");
-          Object.assign(orbState, { intro: 1, scroll: 0, idle: 0 });
           return;
         }
 
@@ -70,12 +69,11 @@ export function HomeMotion() {
         const splits: SplitText[] = [];
         const cleanups: Array<() => void> = [];
         root.classList.add("js-motion", "esprit-intro"); // also covers client-side navigation back to Home
-        Object.assign(orbState, { intro: 0, scroll: 0, idle: 0 });
 
         /* ---------------- hero entrance (GSAP core only, runs at once) ---------------- */
         // The headline letters are not here: CSS raises them from first paint (home.css › .hm-rise), so the page's
         // main text never waits for this script. GSAP brings in the rest around them.
-        gsap.ticker.lagSmoothing(0); // keep the entrance on real time even if the first WebGL frames are heavy
+        gsap.ticker.lagSmoothing(0); // keep the entrance on real time even if the first frames are heavy
         const restoreLag = () => gsap.ticker.lagSmoothing(500, 33);
         gsap
           .timeline({
@@ -87,10 +85,7 @@ export function HomeMotion() {
           })
           .to(rv("background"), { opacity: 1, duration: S.background.dur, ease: ease.linear }, S.background.at)
           .fromTo(rv("nav"), { opacity: 0, y: -offset.md }, { opacity: 1, y: 0, duration: S.nav.dur }, S.nav.at)
-          .to(rv("orb"), { opacity: 1, duration: S.orb.dur }, S.orb.at)
-          .to(orbState, { intro: 1, duration: S.orb.dur }, S.orb.at)
-          .fromTo(rv("support"), { opacity: 0, y: offset.md }, { opacity: 1, y: 0, duration: S.support.dur, stagger: S.support.stagger }, S.support.at)
-          .to(orbState, { idle: 1, duration: S.idle.dur, ease: ease.ambient }, S.idle.at);
+          .fromTo(rv("support"), { opacity: 0, y: offset.md }, { opacity: 1, y: 0, duration: S.support.dur, stagger: S.support.stagger }, S.support.at);
         cleanups.push(restoreLag);
 
         /* ---------------- everything scroll-driven, once ScrollTrigger is here ---------------- */
@@ -130,17 +125,11 @@ function scrollWork(
   if (hero) {
     gsap
       .timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: follow } })
-      .to(orbState, { scroll: 1, ease: ease.linear }, 0)
       // copy drifts up with the scroll but keeps full opacity, so the buttons never dim
       .to(sc("copy"), { y: -80, ease: ease.linear }, 0)
-      .to(sc("scene"), { opacity: 0, ease: ease.accelerate }, 0.35);
-
-    // transform-only glow drift that rests whenever the hero is off screen
-    const glow = hm("hero-glow");
-    if (glow.length) {
-      const drift = gsap.to(glow, { x: -28, y: 18, duration: ambient.glowDrift, ease: ease.ambient, repeat: -1, yoyo: true, force3D: true });
-      ScrollTrigger.create({ trigger: hero, start: "top bottom", end: "bottom top", onToggle: (self) => (self.isActive ? drift.play() : drift.pause()) });
-    }
+      // the photo moves at a slower pace than the page (parallax) and dims into the next section
+      .to(sc("scene"), { yPercent: 18, ease: ease.linear }, 0)
+      .to(sc("scene"), { opacity: 0.35, ease: ease.accelerate }, 0.4);
   }
 
   /*

@@ -22,9 +22,9 @@ for (const route of ROUTES) {
   });
 }
 
-test("Home shows the still orb and never starts WebGL", async ({ page }) => {
+test("Home shows the hero photo at rest, without the settle animation", async ({ page }) => {
   await page.goto("/");
-  await page.waitForTimeout(2500); // past the idle start the live orb would use
-  await expect(page.locator("#hero canvas")).toHaveCount(0);
-  await expect(page.locator(".hm-orb-still")).toHaveCSS("opacity", "1");
+  const photo = page.locator(".hm-hero-photo");
+  await expect(photo.locator("img")).toBeVisible();
+  await expect(photo).toHaveCSS("animation-name", "none");
 });
