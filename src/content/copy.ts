@@ -57,10 +57,10 @@ export const HOME = {
     label: "EXAMPLE SERVICES.",
     note: "Replace the four items below with Esprit's real treatments, durations and prices.",
     items: [
-      { name: "Massage.", line: "Warm oil, long strokes, a quiet room.", meta: "[duration], [price]", image: "treat-massage" },
-      { name: "Facial.", line: "A slow cleanse, a mask, hands on the face and neck.", meta: "[duration], [price]", image: "treat-facial" },
-      { name: "Hammam.", line: "Steam, black soap, warm marble.", meta: "[duration], [price]", image: "treat-hammam" },
-      { name: "Body ritual.", line: "A scrub, a wrap, a rest.", meta: "[duration], [price]", image: "treat-body" },
+      { name: "Massage.", line: "Warm oil, long strokes, a quiet room.", meta: "[duration], [price]", image: "home-treat-massage" },
+      { name: "Facial.", line: "A slow cleanse, a mask, hands on the face and neck.", meta: "[duration], [price]", image: "home-treat-facial" },
+      { name: "Hammam.", line: "Steam, black soap, warm marble.", meta: "[duration], [price]", image: "home-treat-hammam" },
+      { name: "Body ritual.", line: "A scrub, a wrap, a rest.", meta: "[duration], [price]", image: "home-treat-body" },
     ],
   },
   visit: {

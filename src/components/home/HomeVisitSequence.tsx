@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-const FRAMES = ["about-door", "robe", "visit-arrive", "visit-rest"] as const;
+const FRAMES = ["home-visit-arrive", "home-robe", "home-visit-treatment", "home-visit-rest"] as const;
 
 /**
  * "A short, silent sequence … slow cuts. No type on the film."
