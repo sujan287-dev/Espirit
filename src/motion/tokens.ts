@@ -76,9 +76,6 @@ export const scrub = { smooth: 0.6, direct: true } as const;
  * and all of them stop under reduced motion). Seconds.
  */
 export const ambient = {
-  orbTurn: 22, // glass orb: one full turn
-  orbFloat: 6, // glass orb: one float cycle
-  glowDrift: 11, // hero glow: one drift leg
   sequenceLoop: 16, // Home "What to expect" crossfade on small screens (4 stills)
   lightDrift: 14, // inner-page hero light
 } as const;

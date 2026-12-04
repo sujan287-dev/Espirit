@@ -44,7 +44,6 @@
   --esprit-nav-height:88px;
   --esprit-hero-min:720px;
   --esprit-hero-text:560px;
-  --esprit-hero-scene:55%;
   --esprit-radius-sm:4px; --esprit-radius-md:6px; --esprit-radius-lg:8px;
   /* spacing scale (4px base) */
   --esprit-space-1:4px;--esprit-space-2:8px;--esprit-space-3:12px;--esprit-space-4:16px;--esprit-space-5:24px;
@@ -57,7 +56,7 @@
   --esprit-ease-accelerate:cubic-bezier(0.3, 0, 1, 1);
   --esprit-ease:var(--esprit-ease-emphasized); /* the house curve */
   --esprit-stagger-tight:30ms; --esprit-stagger-base:50ms; --esprit-stagger-loose:80ms;
-  --esprit-ambient-sequence:16s; --esprit-ambient-light:14s; --esprit-ambient-orb-float:6s;
+  --esprit-ambient-sequence:16s; --esprit-ambient-light:14s;
 }
 @media (max-width:767px){ :root{ --esprit-nav-height:68px; --esprit-hero-min:600px; --esprit-fs-hero:58px; } }
 

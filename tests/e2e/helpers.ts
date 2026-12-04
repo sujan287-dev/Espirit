@@ -3,9 +3,9 @@ import type { Page } from "@playwright/test";
 export const ROUTES = ["/", "/services", "/about", "/your-visit", "/contact"] as const;
 
 /** Elements that start hidden and are revealed by scroll motion; none may stay hidden once scrolled past. */
-// The Home hero entrance (nav, background, orb, calls to action) is listed too: left out, a phone-width hero that
+// The Home hero entrance (nav, background, calls to action) is listed too: left out, a phone-width hero that
 // never ran its entrance passed every check. The scroll indicator is not: it rests at 60% opacity by design.
-const HERO_REVEALS = '[data-reveal="nav"], [data-reveal="background"], [data-reveal="orb"], [data-scroll="copy"] [data-reveal]';
+const HERO_REVEALS = '[data-reveal="nav"], [data-reveal="background"], [data-scroll="copy"] [data-reveal]';
 export const REVEALS = `[data-animate], [data-mask], [data-rule], [data-hm="fade"], [data-hm="card"], ${HERO_REVEALS}`;
 
 /** Waits until the page has loaded and its motion code is running (or has decided not to run). */

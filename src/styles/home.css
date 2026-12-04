@@ -49,29 +49,10 @@
     radial-gradient(55% 60% at 8% 98%, var(--esprit-color-lit) 0%, rgba(53, 21, 34, 0) 70%),
     linear-gradient(118deg, var(--esprit-color-black-cherry) 0%, var(--esprit-color-lit-soft) 58%, var(--esprit-color-lit) 100%);
 }
-.hm-hero-glow {
-  background: radial-gradient(closest-side, rgba(193, 139, 114, 0.5), rgba(118, 45, 67, 0.4) 55%, rgba(118, 45, 67, 0) 100%);
-}
-/* CSS orb: the no-WebGL / reduced-motion still, and what paints first. Same palette as the live glass sphere. */
-.hm-orb-still {
-  border-radius: 9999px;
-  background:
-    radial-gradient(circle at 36% 30%, rgba(246, 238, 231, 0.9) 0 5%, rgba(246, 238, 231, 0) 20%),
-    radial-gradient(circle at 50% 52%, var(--esprit-color-champagne) 0 15%, rgba(193, 139, 114, 0.55) 30%, rgba(193, 139, 114, 0) 54%),
-    radial-gradient(circle at 50% 50%, rgba(118, 45, 67, 0.6), rgba(53, 21, 34, 0.88) 72%, rgba(22, 13, 18, 0.92) 100%);
-  box-shadow:
-    inset 0 0 0 2px rgba(233, 216, 200, 0.5),
-    inset 0 0 70px rgba(193, 139, 114, 0.28),
-    0 0 110px 14px rgba(193, 139, 114, 0.26);
-}
-/* the still breathes slowly while it shows (no WebGL, or until the live orb draws), so the hero never sits frozen.
-   `transform` only: the centring uses Tailwind's separate `translate` property, so the two never fight. */
-@keyframes hm-orb-float {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-2.2%) scale(1.025); }
-}
-.hm-orb-float { animation: hm-orb-float var(--esprit-ambient-orb-float) ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .hm-orb-float { animation: none; } }
+/* hero photo: settles from a slight zoom on load. Transform only, so the photo paints (and counts for LCP) at once;
+   .js-motion is never set under reduced motion or without JavaScript, so the photo then simply stands. */
+.js-motion .hm-hero-photo { animation: hm-photo-settle calc(var(--esprit-dur-narrative) * 2.4) var(--esprit-ease-emphasized) both; }
+@keyframes hm-photo-settle { from { transform: scale(1.07); } }
 
 /* ---------- split text ---------- */
 .hm-split-mask { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
