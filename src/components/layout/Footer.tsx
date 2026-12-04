@@ -27,7 +27,7 @@ export function ContactLines({ lines }: { lines: readonly ContactLine[] }) {
 
 /**
  * One footer block, top to bottom:
- *  1. navigation in a single horizontal row, with the booking button at the end
+ *  1. navigation in a single horizontal row, with the booking button at the end (tablet and desktop only)
  *  2. the wordmark set large and centred (the home link), letters rising once as the footer arrives
  *  3. a hairline, then contact details in a row and the closing line
  */
@@ -48,7 +48,8 @@ export function Footer() {
               ))}
             </ul>
           </nav>
-          <Button href={ROUTES.book}>{CTA}</Button>
+          {/* phones: hidden; every page's closing section, just above the footer, already ends with this button */}
+          <Button href={ROUTES.book} className="max-md:hidden">{CTA}</Button>
         </div>
 
         <div className="mt-[clamp(32px,5vw,72px)] flex justify-center">
