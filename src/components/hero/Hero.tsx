@@ -4,7 +4,7 @@ import { ScrollIndicator } from "./ScrollIndicator";
 
 /**
  * Server-rendered shell over a full-bleed photograph (HeroMedia). GSAP lives in HomeMotion.
- * Desktop: 100svh, min 720, text left (560px) on the dark side of the room, the guest on the right.
+ * Desktop: 100svh (floor 540, so short laptop windows still fit), text left (560px) on the dark side of the room, the guest on the right.
  * Mobile: one screen (100svh, floor 600), a portrait still, text in the upper half, the guest beneath the buttons.
  * Short landscape (a phone held sideways): one screen, the landscape still, copy left.
  */
