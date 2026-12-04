@@ -16,7 +16,7 @@ export function HeroMedia() {
   const { props: desktop } = getImageProps({ ...common, src: "/images/b/hero-desktop.webp", quality: 80 });
 
   return (
-    <div aria-hidden data-scroll="scene" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <div aria-hidden data-scroll="scene" className="pointer-events-none absolute inset-0 z-0 overflow-hidden will-change-[transform,opacity]">
       <div className="hm-hero-photo absolute inset-0 max-md:portrait:top-[7svh] max-md:portrait:[mask-image:linear-gradient(180deg,transparent,#000_14%)]">
         <picture>
           <source media="(max-width: 767px) and (orientation: portrait)" srcSet={mobile} />
