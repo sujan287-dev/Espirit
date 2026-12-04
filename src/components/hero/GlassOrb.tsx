@@ -12,17 +12,20 @@ const BURGUNDY = new THREE.Color("#762D43");
 const GLASS_BACKDROP = new THREE.Color("#351522");
 
 /**
- * Two quality tiers. Low starts on small screens and modest hardware, and is where any device lands if it cannot
- * hold the frame rate (PerformanceMonitor, once). The look is the same; the glass samples less and the spheres
- * and particle field are lighter.
+ * Quality tiers. Low starts on small screens and modest hardware, and is where a high-tier device lands if it cannot
+ * hold the frame rate (PerformanceMonitor, once). Software is for WebGL drawn on the CPU (no usable GPU, or hardware
+ * acceleration off): the lightest glass and fewer pixels, so the orb still moves without stalling the page. The look
+ * is the same; the glass samples less and the spheres and particle field are lighter.
  */
 const QUALITY = {
   high: { dpr: [1, 1.75] as [number, number], samples: 6, resolution: 768, segments: 96, particles: 160 },
   low: { dpr: [1, 1.25] as [number, number], samples: 3, resolution: 384, segments: 64, particles: 80 },
+  software: { dpr: [0.75, 0.75] as [number, number], samples: 2, resolution: 256, segments: 48, particles: 80 },
 };
 type Tier = keyof typeof QUALITY;
 
-function initialTier(): Tier {
+function initialTier(software: boolean): Tier {
+  if (software) return "software";
   const nav = navigator as Navigator & { deviceMemory?: number };
   const small = window.matchMedia("(max-width: 767px)").matches;
   return small || (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 ? "low" : "high";
@@ -193,17 +196,19 @@ type Props = {
   onReady: () => void;
   /** the GPU dropped the WebGL context (driver reset, memory pressure): fall back to the still */
   onLost: () => void;
+  /** WebGL is software-rendered (no usable GPU, or hardware acceleration off): use the software tier */
+  software?: boolean;
 };
 
 /**
  * Live orb. Never mounted under prefers-reduced-motion, without WebGL, or with Save-Data (HeroScene shows the CSS
- * still instead). Owns its render loop: continuous motion is read from orbState in useFrame through refs, so no
+ * still instead). Software-rendered WebGL gets it too, on the software tier, so the hero still moves there. Owns its render loop: continuous motion is read from orbState in useFrame through refs, so no
  * React state changes per frame. The only state here is visibility and the quality tier, each changing rarely.
  */
-export default function GlassOrb({ onReady, onLost }: Props) {
+export default function GlassOrb({ onReady, onLost, software = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
-  const [tier, setTier] = useState<Tier>(initialTier);
+  const [tier, setTier] = useState<Tier>(() => initialTier(software));
 
   // stop rendering entirely once the hero is off screen (GPU budget)
   useEffect(() => {
@@ -220,11 +225,12 @@ export default function GlassOrb({ onReady, onLost }: Props) {
         dpr={QUALITY[tier].dpr}
         frameloop={visible ? "always" : "never"}
         camera={{ position: [0, 0, 5.2], fov: 35 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "default", failIfMajorPerformanceCaveat: true }}
+        // no failIfMajorPerformanceCaveat: Chrome sets that caveat on many working Windows GPUs, and the orb then never started
+        gl={{ antialias: !software, alpha: true, powerPreference: "default" }}
         onCreated={({ gl }) => gl.domElement.addEventListener("webglcontextlost", onLost, { once: true })}
       >
         {/* below 45 fps for a sustained stretch: drop to the low tier, once (never back up, so it cannot flip-flop) */}
-        <PerformanceMonitor bounds={(hz) => [45, hz > 90 ? 90 : 60]} onDecline={() => setTier("low")} />
+        <PerformanceMonitor bounds={(hz) => [45, hz > 90 ? 90 : 60]} onDecline={() => setTier((t) => (t === "high" ? "low" : t))} />
         <ambientLight intensity={0.6} color="#5B3540" />
         <directionalLight position={[-3, 3, 4]} intensity={2.2} color="#F1C9B1" />
         <pointLight position={[2.5, -1.5, -2]} intensity={8} color={BURGUNDY} distance={8} />

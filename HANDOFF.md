@@ -10,11 +10,11 @@ This covers how the site is built, how to change it safely, and what to check be
 - **Motion.** There are four systems, each with its own territory (see section 2). All motion code loads after first paint.
 - **3D.** The hero glass orb (`components/hero/GlassOrb.tsx`) is React Three Fiber with drei's MeshTransmissionMaterial. It loads only when all of these hold:
   - the browser is idle,
-  - a hardware GPU is present,
+  - WebGL is available (software rendering counts: it gets the lighter software tier),
   - motion is allowed,
   - Save-Data is off.
 
-  Otherwise a CSS still of the orb is shown, and that still is always underneath the live orb anyway.
+  Otherwise a CSS still of the orb is shown, and that still is always underneath the live orb anyway. The still floats slowly (`.hm-orb-float`, off under reduced motion), so the hero never sits frozen.
 - **Rive.** Not used. The site has no stateful vector asset, and none was commissioned. See section 4 if one is added later.
 
 ```
@@ -83,7 +83,7 @@ CSS copies of these values are `--esprit-dur-*` and `--esprit-ease-*`, used from
 | Motion timing | `src/motion/tokens.ts` + `src/styles/esprit-tokens.css` | Change both. Run `npm run test:unit`. |
 | Hero entrance order | `HERO_SEQUENCE` in `src/motion/hero.ts` | Composed from tokens. |
 | Orb behaviour | `ORB_MOTION` in `src/motion/hero.ts` | Rotation and float periods, pointer tilt, scroll lift. |
-| Orb look and cost | `GlassOrb.tsx`: the colours at the top and `QUALITY` (high and low tiers) | Low tier: viewport < 768px, ≤ 4 cores or ≤ 4 GB memory, or a measured drop below 45 fps. Raising `samples`, `resolution` or `segments` costs GPU time on every frame. |
+| Orb look and cost | `GlassOrb.tsx`: the colours at the top and `QUALITY` (high, low and software tiers) | Low tier: viewport < 768px, ≤ 4 cores or ≤ 4 GB memory, or a measured drop below 45 fps. Software tier: WebGL drawn on the CPU. Raising `samples`, `resolution` or `segments` costs GPU time on every frame. |
 | Colours | `esprit-tokens.css` | Check contrast in `/dev/ui` (run `npm run dev`, then open http://localhost:3000/dev/ui). |
 | UI primitives | `components/ui/*` | All states, live: `/dev/ui`. |
 
@@ -124,7 +124,7 @@ Read the absolute 4× numbers with care. This machine's 4× throttle inflates bl
 `tests/e2e/perf.spec.ts` prints LCP, CLS and TBT on every run. It fails if a page records no LCP at all, which is how Home behaved before.
 
 The orb on low-power devices:
-- Software WebGL (no usable GPU) is refused, so those visitors get the still. In testing, software rendering blocked the page for 3 s or more.
+- Software WebGL (no usable GPU, or hardware acceleration off) starts on its own lighter `software` tier (0.75x pixels, 2 glass samples) instead of being refused. Refusing it, and setting `failIfMajorPerformanceCaveat`, left the orb frozen as the still on ordinary Windows machines that Chrome flags as slow. Shader compile can still block the main thread for a moment there, after the headline has already risen.
 - The low tier halves transmission samples and buffer size.
 - drei's `PerformanceMonitor` drops to the low tier if the frame rate falls under 45 fps.
 
@@ -173,4 +173,4 @@ Known limits:
 - The Home headline letters are rendered on the server and raised by CSS, not split by GSAP. When the rise waited for JavaScript, the page's LCP waited for hydration (about 7 s in the throttled lab run). The look and timing tokens are unchanged. The hero paragraph has no entrance: it is read first.
 - `data-hm="fade"` copy reveals once instead of scrubbing, so text never rests half transparent.
 - The orb keeps its particles (fewer on the low tier) at the owner's request.
-- The orb refuses software rendering (`failIfMajorPerformanceCaveat`).
+- The orb runs on software rendering too (software tier), and no longer sets `failIfMajorPerformanceCaveat`: refusing those machines froze the hero for real visitors.

@@ -11,22 +11,25 @@ const GlassOrb = dynamic(() => import("./GlassOrb"), { ssr: false, loading: () =
 /** Renderers that draw on the CPU. Chromium does not always flag SwiftShader as a performance caveat, so names count too. */
 const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
+/** What the browser can draw the orb with: a real GPU, software rendering (CPU), or nothing at all. */
+type WebGLSupport = "gpu" | "software" | "none";
+
 /**
- * A GPU that can run the glass shader. Software rendering (SwiftShader, llvmpipe, a blocklisted driver) counts as
- * none: drawing the orb on the CPU blocks the page for seconds, so those visitors get the still.
+ * Probes WebGL once. Software rendering (SwiftShader, llvmpipe, a blocklisted driver, hardware acceleration off) still
+ * runs the live orb, on the low quality tier, so the hero keeps moving on machines Chrome thinks are slow. Only a
+ * browser with no WebGL at all gets the still.
  */
-function webglAvailable() {
+function probeWebGL(): WebGLSupport {
   try {
     const c = document.createElement("canvas");
-    const opts = { failIfMajorPerformanceCaveat: true };
-    const gl = (c.getContext("webgl2", opts) || c.getContext("webgl", opts)) as WebGLRenderingContext | null;
-    if (!gl) return false;
+    const gl = (c.getContext("webgl2") || c.getContext("webgl")) as WebGLRenderingContext | null;
+    if (!gl) return "none";
     const info = gl.getExtension("WEBGL_debug_renderer_info");
     const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "");
     gl.getExtension("WEBGL_lose_context")?.loseContext(); // release the probe context at once
-    return !SOFTWARE_RENDERER.test(renderer);
+    return SOFTWARE_RENDERER.test(renderer) ? "software" : "gpu";
   } catch {
-    return false;
+    return "none";
   }
 }
 
@@ -42,12 +45,13 @@ const saveData = () => !!(navigator as Navigator & { connection?: { saveData?: b
  * underneath; the live orb (lazy, client only) fades it out once it has drawn real frames. The still is what
  * remains whenever the live orb cannot or should not run:
  *  - prefers-reduced-motion (checked live: switching it on mid-visit unmounts the orb)
- *  - no hardware WebGL (software rendering counts as none), or Save-Data
+ *  - no WebGL at all, or Save-Data (software rendering still gets the live orb, on the lightest tier)
  *  - the orb fails at runtime: an error (OrbErrorBoundary) or a lost GPU context (GlassOrb reports it)
  */
 export function HeroScene() {
   const reduced = useReducedMotion();
-  const [wanted, setWanted] = useState(false); // WebGL is there and worth starting
+  const [support, setSupport] = useState<WebGLSupport | null>(null); // null until probed, once the browser is idle
+  const wanted = support !== null && support !== "none";
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false); // the live orb has drawn real frames
   const live = wanted && !failed && reduced === false;
@@ -55,7 +59,7 @@ export function HeroScene() {
   useEffect(() => {
     // lazy-start once the browser is idle, so the 3D bundle never competes with first paint
     if (reduced !== false) return;
-    const start = () => setWanted(webglAvailable() && !saveData());
+    const start = () => setSupport(saveData() ? "none" : probeWebGL());
     if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(start, { timeout: IDLE_TIMEOUT_MS });
       return () => window.cancelIdleCallback(id);
@@ -79,12 +83,12 @@ export function HeroScene() {
         <div className="absolute inset-0 opacity-[0.92] md:opacity-100">
           {live && (
             <OrbErrorBoundary onError={() => setFailed(true)}>
-              <GlassOrb onReady={() => setReady(true)} onLost={() => setFailed(true)} />
+              <GlassOrb software={support === "software"} onReady={() => setReady(true)} onLost={() => setFailed(true)} />
             </OrbErrorBoundary>
           )}
           <div
             className={cn(
-              "hm-orb-still absolute left-1/2 top-1/2 aspect-square w-[min(66vh,70%)] -translate-x-1/2 -translate-y-1/2",
+              "hm-orb-still hm-orb-float absolute left-1/2 top-1/2 aspect-square w-[min(66vh,70%)] -translate-x-1/2 -translate-y-1/2",
               "transition-opacity duration-(--esprit-dur-narrative) ease-emphasized",
               live && ready ? "opacity-0" : "opacity-100",
             )}

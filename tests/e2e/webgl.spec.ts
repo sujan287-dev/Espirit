@@ -19,11 +19,11 @@ const pretendGpu = (page: Page) =>
     }
   });
 
-test("software rendering keeps the still orb: the live orb only starts on a real GPU", async ({ page }) => {
+test("software rendering still runs the live orb (software tier), so the hero keeps moving", async ({ page }) => {
+  test.slow(); // software WebGL is slow to compile the glass shader
   await page.goto("/");
-  await page.waitForTimeout(3000); // past the idle start
-  await expect(page.locator("#hero canvas")).toHaveCount(0);
-  await expect(page.locator(".hm-orb-still")).toHaveCSS("opacity", "1");
+  await expect(page.locator("#hero canvas")).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.locator(".hm-orb-still")).toHaveCSS("opacity", "0", { timeout: 30_000 });
 });
 
 test("the live orb takes over from the still, and a lost GPU context hands back to it", async ({ page }) => {

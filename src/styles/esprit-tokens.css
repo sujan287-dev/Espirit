@@ -57,7 +57,7 @@
   --esprit-ease-accelerate:cubic-bezier(0.3, 0, 1, 1);
   --esprit-ease:var(--esprit-ease-emphasized); /* the house curve */
   --esprit-stagger-tight:30ms; --esprit-stagger-base:50ms; --esprit-stagger-loose:80ms;
-  --esprit-ambient-sequence:16s; --esprit-ambient-light:14s;
+  --esprit-ambient-sequence:16s; --esprit-ambient-light:14s; --esprit-ambient-orb-float:6s;
 }
 @media (max-width:767px){ :root{ --esprit-nav-height:68px; --esprit-hero-min:760px; --esprit-fs-hero:58px; } }
 
