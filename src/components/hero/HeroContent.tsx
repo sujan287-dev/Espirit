@@ -40,7 +40,7 @@ const letterCount = (text: string) => text.replaceAll(" ", "").length;
 
 export function HeroContent() {
   return (
-    <div data-scroll="copy" className="relative z-[3] w-full max-w-[var(--esprit-hero-text)] short:max-w-[56%]">
+    <div data-scroll="copy" className="relative z-[3] w-full will-change-transform max-w-[var(--esprit-hero-text)] short:max-w-[56%]">
       <h1 id="hero-title" className="m-0 font-display text-[58px] font-normal leading-[0.94] tracking-[-0.03em] text-esprit-ivory md:text-[clamp(54px,min(7.2vw,15svh),120px)] short:text-[clamp(32px,10svh,48px)]!">
         <span className="hm-split-mask block pr-[0.12em] pt-[0.12em] -mt-[0.12em]">
           <HeroLine depth={8} className="block">

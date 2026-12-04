@@ -124,7 +124,9 @@ function scrollWork(
   const hero = document.getElementById("hero");
   if (hero) {
     gsap
-      .timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: follow } })
+      // 1:1 with the scroll everywhere: a catch-up here made the full-screen photo trail behind the page and read as
+      // lag. Both layers are promoted (will-change in HeroMedia / HeroContent), so this is compositor-only work.
+      .timeline({ defaults: { force3D: true }, scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: scrub.direct } })
       // copy drifts up with the scroll but keeps full opacity, so the buttons never dim
       .to(sc("copy"), { y: -80, ease: ease.linear }, 0)
       // the photo moves at a slower pace than the page (parallax) and dims into the next section
