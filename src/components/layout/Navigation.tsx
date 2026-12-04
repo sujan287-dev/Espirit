@@ -162,7 +162,8 @@ export function Navigation() {
         </nav>
 
         <div className="flex items-center gap-2.5 md:gap-3.5">
-          <Button href={BOOKING_HREF} size="sm">{CTA}</Button>
+          {/* phones: hidden; the hero, the closing sections and Contact in the menu already lead to booking */}
+          <Button href={BOOKING_HREF} size="sm" className="max-md:hidden">{CTA}</Button>
           <button
             ref={toggle}
             type="button"
