@@ -19,6 +19,8 @@ export type BookingValues = {
   message: string;
 };
 
+export type BookingField = keyof BookingValues;
+
 export type BookingResult = { ok: true; via: "endpoint" | "email" } | { ok: false };
 
 /** Published inbox (copy.ts › CONTACT). Not an invented address. */
@@ -35,10 +37,26 @@ const LABELS: Record<keyof BookingValues, string> = {
   message: "Message",
 };
 
-function clean(values: BookingValues): BookingValues {
+/**
+ * Rules from copy.md: a name, a phone or an email (a valid one, if given), and a preferred date.
+ * Returns the fields that fail; empty means the request can go.
+ */
+export function validate(v: BookingValues): Set<BookingField> {
+  const bad = new Set<BookingField>();
+  if (!v.name.trim()) bad.add("name");
+  if (!v.phone.trim() && !v.email.trim()) {
+    bad.add("phone");
+    bad.add("email");
+  }
+  if (v.email.trim() && !/^\S+@\S+\.\S+$/.test(v.email.trim())) bad.add("email");
+  if (!v.date.trim()) bad.add("date");
+  return bad;
+}
+
+/** Trims every field, caps its length and strips control characters (newlines stay in the message). */
+export function clean(values: BookingValues): BookingValues {
   const out = {} as BookingValues;
   for (const k of Object.keys(LABELS) as (keyof BookingValues)[]) {
-    // trim, cap length, strip control characters (keeps newlines in the message)
     out[k] = String(values[k] ?? "")
       .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, "")
       .trim()

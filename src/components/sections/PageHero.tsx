@@ -11,8 +11,9 @@ type Props = {
 };
 
 /**
- * Inner-page hero: one still, headline left, a slow light drift (CSS, 14s) as the only motion.
- * Without an image it is a typographic hero on the burgundy atmosphere.
+ * Inner-page hero: one still, headline left, a slow light drift (CSS, ambient) as the only motion.
+ * Without an image it is a typographic hero on the burgundy atmosphere. The h1 is the page's main content (and
+ * often its largest paint), so it is never hidden or animated; only the subline rises in.
  */
 export function PageHero({ headline, subline: rawSubline, children, image }: Props) {
   const subline = live(rawSubline);
@@ -30,7 +31,7 @@ export function PageHero({ headline, subline: rawSubline, children, image }: Pro
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-esprit-obsidian" />
       <Container>
         <div className={cn("max-w-[760px]")}>
-          <h1 data-animate className="m-0 font-display text-[clamp(54px,7.2vw,104px)] font-normal leading-[0.96] tracking-[-0.03em]">
+          <h1 className="m-0 font-display text-[clamp(54px,7.2vw,104px)] font-normal leading-[0.96] tracking-[-0.03em]">
             {headline}
           </h1>
           {subline && (

@@ -13,8 +13,8 @@ colors:
   muted: "#D6C6BB"           # body copy (lifted from #B6A49A)
   pearl: "#F6EEE7"           # highlights only
 typography:
-  display: { fontFamily: "Cormorant Garamond", weights: [400, 500, 600], italic: true }
-  body: { fontFamily: Manrope, weights: [400, 500, 600] }
+  display: { fontFamily: "Cormorant Garamond", weights: [400], italic: true }
+  body: { fontFamily: Manrope, weights: [400] }
   ui: { fontFamily: Inter, weights: [400, 500, 600] }
   hero: "clamp(54px, 7.2vw, 120px) / 0.96, -0.03em"
   section: "clamp(40px, 4.4vw, 64px) / 1.02, -0.02em"
@@ -23,14 +23,20 @@ typography:
   body-text: "clamp(15px, 1.18vw, 17px) / 1.8, muted"
   label: "ui 12px 500, tracking 0.08–0.12em"
 rounded: { sm: 4px, md: 6px, lg: 8px, frame: 14px, pill: 9999px }
-motion:
-  ease: "cubic-bezier(0.22, 1, 0.36, 1)  (GSAP expo.out)"
-  durations: { fast: 0.3s, normal: 0.6s, slow: 1.2s }
+motion:   # src/motion/tokens.ts, mirrored as --esprit-dur-* / --esprit-ease-* in esprit-tokens.css
+  durations: { instant: 100ms, fast: 160ms, base: 240ms, slow: 420ms, narrative: 700ms }
+  easings:
+    standard: "cubic-bezier(0.2, 0, 0, 1)"
+    emphasized: "cubic-bezier(0.22, 1, 0.36, 1)   # the house curve (--esprit-ease)"
+    decelerate: "cubic-bezier(0, 0, 0, 1)"
+    accelerate: "cubic-bezier(0.3, 0, 1, 1)"
+  springs: { subtle: 220/26/1, responsive: 420/34/0.8, playful: 380/15/0.9, heavy: 120/22/1.6 }   # stiffness/damping/mass
+  staggers: { tight: 30ms, base: 50ms, loose: 80ms }
 ---
 
 # Esprit design system
 
-Tokens live in `src/styles/esprit-tokens.css` and are exposed to Tailwind in `src/app/globals.css` (`bg-esprit-obsidian`, `text-esprit-champagne`, `font-display`, `ease-esprit`…). Home-only lighting and motion styles are in `src/styles/home.css`.
+Tokens live in `src/styles/esprit-tokens.css` and are exposed to Tailwind in `src/app/globals.css` (`bg-esprit-obsidian`, `text-esprit-champagne`, `font-display`, `ease-emphasized`, `duration-(--esprit-dur-base)`…). Motion tokens live in `src/motion/tokens.ts`; a unit test keeps the CSS copies identical. Home-only lighting and motion styles are in `src/styles/home.css`. Primitives: `components/ui` (Button, TextLink, Field, Card). A live preview of every primitive state, the palette with measured contrast and the motion tokens runs at `/dev/ui` in development.
 
 ## Colour rules
 
@@ -42,23 +48,34 @@ Tokens live in `src/styles/esprit-tokens.css` and are exposed to Tailwind in `sr
 
 ## Motion rules
 
-Two owners: `HomeMotion` (Home only) and `PageMotion` (every route). Both run inside `gsap.matchMedia` and revert on route change.
+**One owner per element and property.** Never animate the same property of the same element from two systems.
+
+| System | Owns | May animate |
+|---|---|---|
+| **GSAP + ScrollTrigger** (`HomeMotion`, `PageMotion`) | page-level load and scroll choreography: hero entrance of the nav, orb and calls to action, pins, scrubs, reveals, parallax, ink headings | transform, opacity, clip-path; the orb's `orbState` numbers |
+| **Motion** (`src/motion/ui.ts`, `src/motion/pointer.ts`) | React UI and gestures: mobile menu enter/exit, nav indicator glide, form feedback (shake, alert, confirmation), card tilt, magnetic CTAs, hero line lean | transform, opacity |
+| **CSS** (token variables) | static state styling: hover, focus, press, the frosted nav, the card glare and image zoom, the roll label, two slow ambient loops; and one entrance, the Home headline letters (`.hm-rise`), which must not wait for JavaScript because they are the page's Largest Contentful Paint | colour, border, shadow; transform/opacity only on elements nothing else animates |
+| **React Three Fiber** (`GlassOrb`) | the orb's render loop (reads `orbState` through refs; no React state per frame) | the WebGL scene |
+
+Hand-offs: GSAP moves wrappers (`[data-hm="card"]`, `[data-scroll="copy"]`); Motion moves the element inside (`.hm-card`, a `Magnetic` span, a `HeroLine`). CSS raises the hero letters (rendered as spans on the server) from first paint; Motion leans the line that holds them, after the entrance ends. GSAP tweens `orbState`; R3F reads it.
 
 | Hook | Behaviour |
 |---|---|
-| `data-animate` | rise 24px + fade, batched, starts when the top enters the viewport |
+| `data-animate` | rise 24px + fade (narrative, emphasized), batched, starts when the top enters the viewport |
 | `data-mask` | image frame opens upward (clip-path) |
 | `data-parallax` | inner image layer drifts ±6%, scrubbed |
-| `data-ink` | headline words go from 45% to full opacity as the heading climbs (scrubbed; end clamped so it always completes) |
+| `data-ink` / `data-hm="words"` | headline words go from 55% to full opacity as the heading climbs (scrubbed; never below 3.9:1 contrast) |
+| `data-hm="fade"` | Home sublines and body copy rise in once, then stay (never tied to scroll position, so text never rests half-transparent) |
 | `data-rule` | hairline draws in from the left |
 | `data-rise` | letters rise through a mask once (footer wordmark) |
 | `data-nav-tone="photo"` | the nav drops its glass fill over this photo band |
 | `data-hm="…"` | Home-only choreography (hero entrance, pinned room, pinned visit, close) |
 
-- Under `prefers-reduced-motion: reduce` nothing is hidden and nothing moves (CSS hides content only under `.js-motion`, which is never set in that case).
-- Never `scrub` and `toggleActions` on one trigger. No pinning below 768px.
-- Cursor effects (treatment card tilt, magnetic CTA, hero lean) run only on `(hover: hover) and (pointer: fine)`.
-- Safety: reveals start at `top bottom`, and a 2.5s pass shows anything still hidden in view. `layout.tsx` drops the hidden state after 5s if GSAP never starts.
+- Durations: micro-interactions `instant`–`base` (100–240ms), component transitions `base`–`slow` (240–420ms), entrances and reveals `narrative` (700ms). Exits are shorter than entrances.
+- Under `prefers-reduced-motion: reduce` nothing is hidden and nothing travels: GSAP skips everything, Motion helpers fade or jump to the end, pointer gestures rest, the live orb unmounts (checked live), CSS loops stop.
+- Never `scrub` and `toggleActions` on one trigger. No pinning below 768px. A trigger inside a pinned section is created before its pin.
+- Cursor effects run only on `(hover: hover) and (pointer: fine)`, and their code is only downloaded there.
+- Safety: reveals start at `top bottom`, and a safety pass (2.5s after load, and again whenever scrolling stops) shows anything still hidden in view. `layout.tsx` drops the hidden state after 5s if motion code never starts.
 
 ## Content rules
 

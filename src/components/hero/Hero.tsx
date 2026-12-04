@@ -9,7 +9,7 @@ import { ScrollIndicator } from "./ScrollIndicator";
  */
 export function Hero() {
   return (
-    <section id="hero" aria-label="Esprit" className="relative isolate h-svh min-h-[var(--esprit-hero-min)] overflow-hidden bg-esprit-obsidian">
+    <section id="hero" aria-labelledby="hero-title" className="relative isolate h-svh min-h-[var(--esprit-hero-min)] overflow-hidden bg-esprit-obsidian">
       <div data-reveal="background" aria-hidden className="hm-hero-bg absolute inset-0 -z-10" />
       <div data-hm="hero-glow" aria-hidden className="hm-hero-glow pointer-events-none absolute -z-10 right-[8%] top-[12%] h-[70%] w-[48%] opacity-80 max-md:right-[-10%] max-md:top-[30%] max-md:h-[50%] max-md:w-[90%]" />
       <HeroScene />

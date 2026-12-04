@@ -1,46 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { useRef } from "react";
 import { live } from "@/lib/live";
+import { usePointerEffect } from "@/motion/usePointerEffect";
 
 type Props = { name: string; line: string; meta: string; image: string };
 
 /**
- * Interactive card. Pointer: 3D tilt plus a soft light that follows the cursor; the image leans in and a
- * rose-gold rule draws across. Fine pointers only; touch and reduced-motion get a flat card.
- * One rAF per move, CSS-variable driven (the card's own transform is CSS; GSAP only moves its wrappers).
+ * Interactive card. With a mouse: the card tilts toward the cursor on a subtle spring (Motion, motion/pointer.ts;
+ * interruptible, so a fast sweep never queues up) and a soft light follows the pointer. On hover the image leans in
+ * and a champagne rule draws across (CSS, on their own elements). Touch, pen and reduced motion get a flat card.
+ * GSAP only moves this card's wrappers (stagger in, drift); it never touches this element.
  * Placeholder meta ("[duration], [price]") is hidden by live() until real values arrive.
  */
 export function HomeTreatmentCard({ name, line, meta: rawMeta, image }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const frame = useRef(0);
+  const ref = usePointerEffect<HTMLDivElement>((fx, el) => fx.tilt(el));
   const meta = live(rawMeta);
 
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el || e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const r = el.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      el.style.setProperty("--rx", `${(0.5 - y) * 10}deg`);
-      el.style.setProperty("--ry", `${(x - 0.5) * 14}deg`);
-      el.style.setProperty("--hx", `${x * 100}%`);
-      el.style.setProperty("--hy", `${y * 100}%`);
-    });
-  };
-  const onLeave = () => {
-    const el = ref.current;
-    if (!el) return;
-    cancelAnimationFrame(frame.current);
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
-  };
-
   return (
-    <div ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className="hm-card flex flex-col">
+    <div ref={ref} className="hm-card flex flex-col">
       <div aria-hidden className="hm-card-glare" />
       <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[4/5]">
         <div data-hm="card-img" className="absolute inset-0">

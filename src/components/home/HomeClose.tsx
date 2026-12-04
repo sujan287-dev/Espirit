@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
+import { Magnetic } from "@/components/motion/Magnetic";
 import { CTA, ROUTES } from "@/content/copy";
 import { live } from "@/lib/live";
 
@@ -24,9 +25,9 @@ export function HomeClose({ headline, subline: rawSubline }: Props) {
           </h2>
           {subline && <p data-hm="fade" className="mt-7 max-w-[480px] text-[clamp(15px,1.18vw,17px)] leading-[1.8] text-esprit-muted">{subline}</p>}
           <div data-hm="fade" className="mt-10">
-            <span data-hm="magnet" className="inline-block">
+            <Magnetic>
               <Button href={ROUTES.book}>{CTA}</Button>
-            </span>
+            </Magnetic>
           </div>
         </div>
       </Container>

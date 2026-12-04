@@ -11,7 +11,7 @@ export function ContactLines({ lines }: { lines: readonly ContactLine[] }) {
           {l.href ? (
             <a
               href={l.href}
-              className="inline-block py-2 transition-colors duration-300 hover:text-esprit-ivory"
+              className="inline-block py-2 transition-colors duration-(--esprit-dur-base) ease-standard hover:text-esprit-ivory"
               {...(l.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             >
               {l.text}
@@ -40,9 +40,9 @@ export function Footer() {
             <ul className="m-0 flex list-none flex-wrap justify-center gap-x-[clamp(20px,3vw,40px)] gap-y-1 p-0 font-ui text-[13px] font-medium tracking-[0.04em]">
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} prefetch={false} className="group relative inline-flex min-h-11 items-center text-esprit-ivory/90 transition-colors duration-300 hover:text-esprit-ivory">
+                  <Link href={n.href} prefetch={false} className="group relative inline-flex min-h-11 items-center text-esprit-ivory/90 transition-colors duration-(--esprit-dur-base) ease-standard hover:text-esprit-ivory">
                     {n.label}
-                    <span aria-hidden className="absolute inset-x-0 bottom-2 h-px origin-left scale-x-0 bg-esprit-champagne transition-transform duration-500 ease-esprit group-hover:scale-x-100" />
+                    <span aria-hidden className="absolute inset-x-0 bottom-2 h-px origin-left scale-x-0 bg-esprit-champagne transition-transform duration-(--esprit-dur-slow) ease-emphasized group-hover:scale-x-100" />
                   </Link>
                 </li>
               ))}

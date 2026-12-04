@@ -12,6 +12,9 @@
   --esprit-color-plum:#5B3540;
   --esprit-color-rosewood:#96736B;
   --esprit-color-pearl:#F6EEE7;
+  /* feedback: error text 6.8:1 on the glass panel; the outline colour marks an invalid field next to its icon */
+  --esprit-color-error:#D9958A;
+  --esprit-color-error-line:#C9786A;
   /* translucency */
   --esprit-line:rgba(233,216,200,.16);
   --esprit-glass-fill:rgba(53,21,34,.42);
@@ -46,9 +49,15 @@
   /* spacing scale (4px base) */
   --esprit-space-1:4px;--esprit-space-2:8px;--esprit-space-3:12px;--esprit-space-4:16px;--esprit-space-5:24px;
   --esprit-space-6:32px;--esprit-space-7:48px;--esprit-space-8:64px;--esprit-space-9:96px;--esprit-space-10:128px;
-  /* motion */
-  --esprit-ease:cubic-bezier(.22,1,.36,1);
-  --esprit-dur-fast:300ms; --esprit-dur-normal:600ms; --esprit-dur-slow:1200ms;
+  /* motion: mirrors src/motion/tokens.ts (tests/unit/motion-tokens.test.ts keeps them in step) */
+  --esprit-dur-instant:100ms; --esprit-dur-fast:160ms; --esprit-dur-base:240ms; --esprit-dur-slow:420ms; --esprit-dur-narrative:700ms;
+  --esprit-ease-standard:cubic-bezier(0.2, 0, 0, 1);
+  --esprit-ease-emphasized:cubic-bezier(0.22, 1, 0.36, 1);
+  --esprit-ease-decelerate:cubic-bezier(0, 0, 0, 1);
+  --esprit-ease-accelerate:cubic-bezier(0.3, 0, 1, 1);
+  --esprit-ease:var(--esprit-ease-emphasized); /* the house curve */
+  --esprit-stagger-tight:30ms; --esprit-stagger-base:50ms; --esprit-stagger-loose:80ms;
+  --esprit-ambient-sequence:16s; --esprit-ambient-light:14s;
 }
 @media (max-width:767px){ :root{ --esprit-nav-height:68px; --esprit-hero-min:760px; --esprit-fs-hero:58px; } }
 

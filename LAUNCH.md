@@ -29,19 +29,29 @@ Run `npm run placeholders` for the current list. As of this commit (21 lines):
 ## 3. Copy decisions to request (copy.md)
 
 - [ ] **Real treatment menu.** `SERVICES.hero.body` and `HOME.treatments.label/note` say the menu is an example. They are not rendered, but the treatments shown are still the example menu.
-- [ ] **404 headline.** copy.md has no not-found copy, so `/404` shows the number, the navigation and "Book a treatment". Add a line if wanted.
+- [ ] **404 and error page lines.** copy.md has no copy for these. The 404 page shows "404", the page list and "Book a treatment". The error page (shown if a page crashes) shows the wordmark, the same list and the CTA. Add a line for each if wanted (`components/sections/StatusPage.tsx` takes it).
+- [ ] **Social proof.** The site has no testimonials or press. About › "Who you will meet" was marked [PROOF NEEDED]. Add real quotes or names when there are some; none will be invented.
+- [ ] **Analytics and error monitoring.** None installed. Pick a vendor (for example Vercel Analytics and Speed Insights, or Plausible), then add it within the JS budget (HANDOFF.md §5).
 - [ ] **Privacy note.** The form says "We use this only to plan your visit." Decide whether a short privacy page is needed for collecting names, phones and emails (UAE PDPL).
 - [ ] **Address, phone and hours** for structured data (`src/app/layout.tsx` › `JSON_LD`) and Google Business Profile, once known.
 
 ## 4. Verified in this build
 
-- `npm run typecheck` and `npm run build`: clean.
-- Headless Chromium at 1440×900 and 390×844, motion on and `prefers-reduced-motion: reduce`, on all 5 routes plus a 404: no in-view `[data-animate]`/`[data-mask]`/`[data-rule]` element left hidden at load or at the page end; no bracket text in the visible page.
-- `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/opengraph-image`, `/apple-icon`, `/icon.svg` return 200. Each page has canonical, Open Graph (with image) and Twitter tags.
-- Booking: an empty submit marks fields, shakes them, shows the alert and focuses the first field.
+All of the following are automated. Run them with `npm run typecheck`, `npm run lint`, `npm test` (unit tests plus end-to-end tests against a production build) and `npm run bundle`. HANDOFF.md has the details.
+
+- Every route returns 200; an unknown route returns 404; `/dev/ui` is not served in production. There are no console errors.
+- At 360, 768, 1280 and 1920 px, on all five routes: no horizontal overflow, no bracket text, and nothing left hidden after scrolling down and back up.
+- axe-core WCAG 2.1 AA: zero violations on every route, desktop and mobile.
+- Reduced motion: everything is visible at once and the live orb never starts.
+- Keyboard: the skip link comes first, the mobile menu opens, closes on Escape and returns focus, and the nav marks the current page.
+- Booking form: an empty send shows the alert and an icon on each failing field, and focuses the first one. A complete request shows the confirmation and moves focus to it.
+- Orb: with no WebGL, software-only WebGL or a lost GPU context, the still orb stays and the page keeps working.
+- With every JavaScript bundle blocked, the Home headline still rises and stands, and everything else appears after 5 seconds.
+- Every page records its Largest Contentful Paint at first paint. Before this work, Home sometimes recorded none.
+- Initial JS per route is under 170 KB gzip; the lazy 3D bundle is under 300 KB.
 
 ## 5. After launch
 
 - Submit the sitemap in Google Search Console.
 - Run Lighthouse on the live domain (Home and Contact).
-- Delete the `.claude-brief.md` and `scripts-*.py` helpers from the repo if they are not needed.
+- Delete `.claude-brief.md` (an untracked working note) if it is not needed.

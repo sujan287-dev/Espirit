@@ -7,11 +7,12 @@ import { PageMotion } from "@/components/animation/PageMotion";
 import { CONTACT, FOOTER } from "@/content/copy";
 import { SITE_URL, pageMetadata } from "@/lib/site";
 
+// Only the weights the site sets: display and body type are always regular (400); UI labels use Inter 400/500/600.
 const display = Cormorant_Garamond({
-  subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"],
+  subsets: ["latin"], weight: ["400"], style: ["normal", "italic"],
   variable: "--esprit-font-display-face", display: "swap",
 });
-const body = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--esprit-font-body-face", display: "swap" });
+const body = Manrope({ subsets: ["latin"], weight: ["400"], variable: "--esprit-font-body-face", display: "swap" });
 const ui = Inter({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--esprit-font-ui-face", display: "swap" });
 
 // Copy from /workspace/esprit-spa/copy.md (Home SEO title + meta description). Pages override title/description/OG.

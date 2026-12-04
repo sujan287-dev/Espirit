@@ -68,6 +68,16 @@
 /* ---------- split text ---------- */
 .hm-split-mask { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .hm-char { display: inline-block; }
+
+/* Hero headline entrance, in CSS so it starts at first paint instead of waiting for JavaScript: the headline is the
+   page's Largest Contentful Paint. Letters rise through the line mask on the hero tokens (HERO_SEQUENCE.headline: an
+   instant delay, narrative duration, tight stagger running across both lines via --i). Only while .esprit-intro is
+   set, which never happens under reduced motion or without JavaScript, so the headline then simply stands. */
+.esprit-intro .hm-rise {
+  animation: hm-rise var(--esprit-dur-narrative) var(--esprit-ease-emphasized) both;
+  animation-delay: calc(var(--esprit-dur-instant) + var(--i, 0) * var(--esprit-stagger-tight));
+}
+@keyframes hm-rise { from { transform: translateY(115%); } }
 /* scrubbed headline: words start dim, light up as you scroll */
 .hm-word { display: inline-block; }
 
@@ -80,29 +90,28 @@
   border: 1px solid var(--esprit-line);
   background: linear-gradient(180deg, var(--esprit-color-lit-soft), var(--esprit-color-black-cherry));
   box-shadow: inset 0 1px 0 rgba(233, 216, 200, 0.12), var(--esprit-shadow-deep);
-  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  /* the tilt itself is a Motion spring on this element (HomeTreatmentCard); CSS only styles the hover state */
   transform-style: preserve-3d;
-  transition: transform 500ms var(--esprit-ease), box-shadow 500ms var(--esprit-ease), border-color 400ms;
+  transition: box-shadow var(--esprit-dur-slow) var(--esprit-ease), border-color var(--esprit-dur-base) var(--esprit-ease);
 }
 .hm-card:hover {
   border-color: rgba(193, 139, 114, 0.55);
   box-shadow: inset 0 1px 0 rgba(233, 216, 200, 0.2), 0 0 60px -10px var(--esprit-glow), var(--esprit-shadow-deep);
 }
 .hm-card-glare {
-  pointer-events: none; position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity 400ms;
+  pointer-events: none; position: absolute; inset: 0; z-index: 3; opacity: 0; transition: opacity var(--esprit-dur-base) var(--esprit-ease-standard);
   background: radial-gradient(360px circle at var(--hx, 50%) var(--hy, 50%), rgba(246, 238, 231, 0.3), transparent 60%);
   mix-blend-mode: soft-light;
 }
 .hm-card:hover .hm-card-glare { opacity: 1; }
-.hm-card-img { transition: transform 1200ms var(--esprit-ease); }
+.hm-card-img { transition: transform var(--esprit-dur-slow) var(--esprit-ease); }
 .hm-card:hover .hm-card-img { transform: scale(1.06); }
 .hm-card-rule { height: 1px; background: var(--esprit-line); position: relative; overflow: hidden; }
-.hm-card-rule::after { content: ""; position: absolute; inset: 0; background: var(--esprit-color-champagne); transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--esprit-ease); }
+.hm-card-rule::after { content: ""; position: absolute; inset: 0; background: var(--esprit-color-champagne); transform: scaleX(0); transform-origin: left; transition: transform var(--esprit-dur-slow) var(--esprit-ease); }
 .hm-card:hover .hm-card-rule::after { transform: scaleX(1); }
 
 /* visit sequence in scrub mode: no CSS loop, GSAP owns opacity and clip */
 .hm-scrubbed .esprit-seq-frame { animation: none !important; }
 
-/* touch / small screens: no tilt */
-@media (hover: none) { .hm-card { transform: none !important; } }
-@media (prefers-reduced-motion: reduce) { .hm-card, .hm-card-img { transition: none; } .hm-card { transform: none !important; } }
+/* touch and reduced motion get a flat card: HomeTreatmentCard never drives the tilt there */
+@media (prefers-reduced-motion: reduce) { .hm-card, .hm-card-img { transition: none; } .hm-card:hover .hm-card-img { transform: none; } }

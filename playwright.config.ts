@@ -9,6 +9,7 @@ const PORT = Number(process.env.E2E_PORT ?? 3123);
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
+  workers: process.env.CI ? 2 : 3,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"]],
@@ -16,8 +17,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
-    // software WebGL, so the live glass orb renders in headless runs (and its failure paths can be tested)
-    launchOptions: { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
+    // No GPU in headless runs, so pages get the still orb; tests/e2e/webgl.spec.ts turns software WebGL on itself.
   },
   webServer: {
     command: `node scripts/verify.mjs build && node scripts/verify.mjs start ${PORT}`,

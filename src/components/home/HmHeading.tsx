@@ -17,8 +17,8 @@ const sizes = {
 
 /**
  * Home heading. Motion hooks only, with no hidden-by-CSS state, so nothing can stay invisible:
- *  data-hm="words" → HomeMotion splits it into words and lights them up as you scroll
- *  data-hm="fade"  → HomeMotion scrubs subline/body in
+ *  data-hm="words" → HomeMotion splits it into words and lights them up as you scroll (never below INK_FLOOR)
+ *  data-hm="fade"  → HomeMotion rises subline/body in once when they reach the screen
  */
 export function HmHeading({ headline, subline: rawSubline, body: rawBody, as: Tag = "h2", size = "section", className }: Props) {
   const subline = live(rawSubline);

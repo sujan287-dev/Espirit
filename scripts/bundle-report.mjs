@@ -39,11 +39,21 @@ for (const route of routes.sort()) {
 }
 
 const chunkDir = join(dist, "static", "chunks");
+const THREE_D = /WebGLRenderer|BufferGeometry|MeshTransmissionMaterial|webglcontextlost|__r3f/;
 const lazy = readdirSync(chunkDir)
   .filter((f) => f.endsWith(".js") && !initial.has(`static/chunks/${f}`) && !/^(polyfills|main|framework|webpack)-/.test(f))
-  .map((f) => ({ f, kb: gz(`static/chunks/${f}`) }))
+  .map((f) => {
+    const path = `static/chunks/${f}`;
+    return { f, kb: gz(path), is3d: THREE_D.test(readFileSync(join(dist, path), "utf8")) };
+  })
   .sort((a, b) => b.kb - a.kb);
-const lazyTotal = lazy.reduce((s, c) => s + c.kb, 0);
-console.log(`\nLazy chunks (gzip), loaded on demand: ${lazyTotal.toFixed(1)} KB total, 3D budget ${LAZY_BUDGET_KB} KB`);
-lazy.slice(0, 8).forEach((c) => console.log(`  ${c.f}`.padEnd(40), `${c.kb.toFixed(1)} KB`.padStart(10)));
+const sum = (list) => list.reduce((s, c) => s + c.kb, 0);
+const lazy3d = lazy.filter((c) => c.is3d);
+const total3d = sum(lazy3d);
+const over3d = total3d > LAZY_BUDGET_KB;
+failed ||= over3d;
+console.log(`
+Lazy chunks (gzip), loaded on demand, never blocking first paint: ${sum(lazy).toFixed(1)} KB in all`);
+console.log(`  3D orb (three, fiber, drei, GlassOrb): ${total3d.toFixed(1)} KB, budget ${LAZY_BUDGET_KB} KB${over3d ? "  OVER BUDGET" : ""}`);
+lazy.slice(0, 10).forEach((c) => console.log(`  ${c.f}`.padEnd(40), `${c.kb.toFixed(1)} KB`.padStart(10), c.is3d ? "  3D" : ""));
 process.exit(failed ? 1 : 0);
