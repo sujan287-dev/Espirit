@@ -54,6 +54,9 @@ export function HeroScene() {
       <img
         src={FALLBACK_SRC}
         alt=""
+        width={1024}
+        height={1024}
+        fetchPriority="high"
         className={`absolute left-1/2 top-1/2 aspect-square w-[min(88vh,96%)] -translate-x-1/2 -translate-y-1/2 object-cover mix-blend-lighten transition-opacity duration-[1200ms] ease-esprit [mask-image:radial-gradient(circle,#000_44%,transparent_69%)] ${ready ? "opacity-0" : "opacity-100"}`}
       />
       </div>

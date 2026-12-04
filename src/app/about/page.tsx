@@ -4,8 +4,9 @@ import { Section } from "@/components/sections/Section";
 import { SplitFeature } from "@/components/sections/SplitFeature";
 import { CloseCTA } from "@/components/sections/CloseCTA";
 import { ABOUT, SEO } from "@/content/copy";
+import { pageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = SEO.about;
+export const metadata: Metadata = pageMetadata(SEO.about, "/about");
 
 // "Who you will meet" is intentionally not built: copy.md marks it [PROOF NEEDED].
 export default function AboutPage() {

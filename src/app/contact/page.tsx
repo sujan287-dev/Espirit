@@ -6,8 +6,9 @@ import { RevealImage } from "@/components/media/RevealImage";
 import { BookingForm } from "@/components/contact/BookingForm";
 import { ContactLines } from "@/components/layout/Footer";
 import { CONTACT, SEO } from "@/content/copy";
+import { pageMetadata } from "@/lib/site-metadata";
 
-export const metadata: Metadata = SEO.contact;
+export const metadata: Metadata = pageMetadata(SEO.contact, "/contact");
 
 export default function ContactPage() {
   const { hero, details, form, talk } = CONTACT;
