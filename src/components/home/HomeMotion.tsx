@@ -120,11 +120,16 @@ function scrollWork(
   cleanups: Array<() => void>,
   isActive: () => boolean,
 ) {
+  // On touch screens the scrubs follow the finger 1:1: the 0.6s catch-up that makes a trackpad feel soft trails
+  // behind a finger (and Safari's momentum scroll). Same timelines everywhere; only the lag differs.
+  const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  const follow = touch ? scrub.direct : scrub.smooth;
+
   /* ---------------- hero scroll-out ---------------- */
   const hero = document.getElementById("hero");
   if (hero) {
     gsap
-      .timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: scrub.smooth } })
+      .timeline({ scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: follow } })
       .to(orbState, { scroll: 1, ease: ease.linear }, 0)
       // copy drifts up with the scroll but keeps full opacity, so the buttons never dim
       .to(sc("copy"), { y: -80, ease: ease.linear }, 0)
@@ -162,7 +167,7 @@ function scrollWork(
     const roomTl = gsap.timeline({
       scrollTrigger: desktop
         ? { trigger: room, start: "top top", end: "+=85%", pin: true, scrub: scrub.smooth, anticipatePin: 1 }
-        : { trigger: roomImg, start: "top 88%", end: "top 38%", scrub: scrub.smooth },
+        : { trigger: roomImg, start: "top 88%", end: "top 38%", scrub: follow },
     });
     roomTl.fromTo(roomImg, { clipPath: FRAME.room }, { clipPath: "inset(0% 0% 0% 0% round 14px)", ease: ease.linear }, 0);
     if (roomInner) roomTl.fromTo(roomInner, { scale: 1.2 }, { scale: 1, ease: ease.linear }, 0);
@@ -230,7 +235,7 @@ function scrollWork(
   const bg = hm("close-bg")[0];
   if (close && media) {
     gsap
-      .timeline({ scrollTrigger: { trigger: close, start: "top 85%", end: "top 20%", scrub: scrub.smooth } })
+      .timeline({ scrollTrigger: { trigger: close, start: "top 85%", end: "top 20%", scrub: follow } })
       .fromTo(media, { clipPath: FRAME.close }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: ease.linear }, 0)
       .fromTo(bg ?? media, { scale: 1.16 }, { scale: 1, ease: ease.linear }, 0);
     if (bg) {

@@ -77,7 +77,7 @@ export function HeroScene() {
     <div
       aria-hidden
       data-scroll="scene"
-      className="pointer-events-none absolute z-[1] right-[-12%] top-[292px] h-[560px] w-[124%] md:right-0 md:top-0 md:h-full md:w-[var(--esprit-hero-scene)]"
+      className="pointer-events-none absolute bottom-0 z-[1] right-[-12%] top-[320px] w-[124%] md:right-0 md:top-0 md:w-[var(--esprit-hero-scene)] short:right-0! short:top-[var(--esprit-nav-height)]! short:w-[42%]!"
     >
       <div data-reveal="orb" className="absolute inset-0">
         <div className="absolute inset-0 opacity-[0.92] md:opacity-100">
@@ -88,7 +88,7 @@ export function HeroScene() {
           )}
           <div
             className={cn(
-              "hm-orb-still hm-orb-float absolute left-1/2 top-1/2 aspect-square w-[min(66vh,70%)] -translate-x-1/2 -translate-y-1/2",
+              "hm-orb-still hm-orb-float absolute left-1/2 top-1/2 aspect-square h-[61%] -translate-x-1/2 -translate-y-1/2",
               "transition-opacity duration-(--esprit-dur-narrative) ease-emphasized",
               live && ready ? "opacity-0" : "opacity-100",
             )}

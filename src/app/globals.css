@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "../styles/esprit-tokens.css";
+
+/* a phone held sideways (or any short landscape window): too short for the stacked hero, so copy and orb sit side by side */
+@custom-variant short (@media (orientation: landscape) and (max-height: 520px));
 @import "../styles/home.css";
 
 /* Expose Esprit tokens to Tailwind utilities (bg-esprit-obsidian, font-display, ease-esprit…) */
