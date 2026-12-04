@@ -4,7 +4,7 @@ export function ScrollIndicator() {
     <div
       aria-hidden
       data-reveal="support"
-      className="absolute bottom-7 left-[var(--esprit-page-padding)] z-[4] h-16 w-px bg-gradient-to-b from-esprit-ivory to-transparent opacity-70"
+      className="absolute bottom-5 left-[var(--esprit-page-padding)] z-[4] h-10 w-px bg-gradient-to-b from-esprit-ivory to-transparent opacity-70 max-md:landscape:hidden md:bottom-7 md:h-16"
     />
   );
 }

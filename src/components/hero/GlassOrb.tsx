@@ -81,9 +81,9 @@ function CoreGlow() {
   );
 }
 
-function Particles() {
+function Particles({ count }: { count: number }) {
   const ref = useRef<THREE.Points>(null);
-  const positions = useMemo(() => seededPositions(160, 1.15, 1.95), []);
+  const positions = useMemo(() => seededPositions(count, 1.15, 1.95), [count]);
   useFrame((_, dt) => {
     if (ref.current) ref.current.rotation.y -= dt * 0.02; // drifts against the shell, very slowly
   });
@@ -97,10 +97,11 @@ function Particles() {
   );
 }
 
-function Sculpture() {
+function Sculpture({ mobile }: { mobile: boolean }) {
   const group = useRef<THREE.Group>(null);
   const shell = useRef<THREE.Mesh>(null);
   const tilt = useRef(new THREE.Vector2());
+  const segments = mobile ? 64 : 96;
 
   useFrame((state, dt) => {
     const g = group.current;
@@ -127,11 +128,11 @@ function Sculpture() {
     <group ref={group}>
       {/* thick refractive outer shell */}
       <mesh ref={shell}>
-        <sphereGeometry args={[1, 96, 96]} />
+        <sphereGeometry args={[1, segments, segments]} />
         <MeshTransmissionMaterial
           background={GLASS_BACKDROP}
-          samples={6}
-          resolution={768}
+          samples={mobile ? 4 : 6}
+          resolution={mobile ? 384 : 768}
           thickness={0.22}
           roughness={0}
           ior={1.22}
@@ -148,7 +149,7 @@ function Sculpture() {
       </mesh>
       {/* smaller glowing champagne core, suspended in the centre */}
       <mesh>
-        <sphereGeometry args={[0.36, 96, 96]} />
+        <sphereGeometry args={[0.36, segments, segments]} />
         {/* slow surface wobble so the core reads as suspended liquid */}
         <MeshDistortMaterial color={CHAMPAGNE} emissive={CHAMPAGNE} emissiveIntensity={0.9} roughness={0.12} metalness={0.55} distort={0.22} speed={0.8} />
       </mesh>
@@ -181,13 +182,17 @@ export default function GlassOrb({ onReady }: { onReady: () => void }) {
     return () => io.disconnect();
   }, []);
 
+  // Phones keep the same glass, motion and scroll lift. The buffers are smaller
+  // because a 768px transmission map at 1.75 DPR is what drops frames on Safari.
+  const mobile = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+
   return (
     <div ref={host} className="absolute inset-0">
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={mobile ? [1, 1.25] : [1, 1.75]}
         frameloop={visible ? "always" : "never"}
         camera={{ position: [0, 0, 5.2], fov: 35 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        gl={{ antialias: true, alpha: true, powerPreference: mobile ? "default" : "high-performance" }}
       >
         <ambientLight intensity={0.25} color="#5B3540" />
         <directionalLight position={[-3, 3, 4]} intensity={1.4} color="#F1C9B1" />
@@ -201,8 +206,8 @@ export default function GlassOrb({ onReady }: { onReady: () => void }) {
           <Lightformer form="rect" intensity={1.6} color="#762D43" position={[0, -4, -2]} scale={[8, 2, 1]} />
         </Environment>
         <Backdrop />
-        <Sculpture />
-        <Particles />
+        <Sculpture mobile={mobile} />
+        <Particles count={mobile ? 80 : 160} />
         <FrameGate onReady={onReady} />
       </Canvas>
     </div>
