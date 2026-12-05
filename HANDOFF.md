@@ -33,7 +33,7 @@ tests/unit, tests/e2e
 
 | System | Where | Owns |
 |---|---|---|
-| GSAP + ScrollTrigger | `HomeMotion`, `PageMotion` (both load GSAP after first paint) | Hero entrance of the nav and calls to action, hero scroll-out (copy lift, photo parallax), the two desktop pins (the room, the visit), card stagger and parallax, reveals (`data-animate`, `data-mask`, `data-rule`, `data-hm="fade"`), ink headings, footer wordmark rise |
+| GSAP + ScrollTrigger | `HomeMotion`, `PageMotion` (both load GSAP after first paint) | Hero entrance of the nav and calls to action, hero scroll-out (copy lift, photo parallax), the two desktop pins (the room, the visit), the unpinned visit scrub on phones, card stagger and parallax, reveals (`data-animate`, `data-mask`, `data-rule`, `data-hm="fade"`), ink headings, footer wordmark rise |
 | Motion (`motion/mini` and the vanilla `springValue`) | `motion/ui.ts`, `motion/pointer.ts` | Mobile menu enter and exit, the nav indicator glide, form feedback (field shake, alert, confirmation), and the fine-pointer gestures: card tilt, magnetic CTAs and hero line lean. The gesture code downloads only on fine-pointer devices. |
 | CSS | token variables | Hover, focus and press states, the frosted nav, card glare and image zoom, the roll label, two slow ambient loops, and the Home headline letter rise (`.hm-rise` in `home.css`). The rise plays from first paint so the page's main text never waits for JavaScript. |
 
@@ -60,7 +60,7 @@ tests/unit, tests/e2e
 | `easing.decelerate` / `accelerate` | | Entering / leaving |
 | `spring.subtle` / `responsive` / `heavy` | | Card tilt / magnetic CTA / hero lean (`playful` is available, unused) |
 | `stagger.tight` / `base` / `loose` | 30 / 50 / 80ms | Letters / rules / blocks |
-| `ambient.*` | 6–22s | Slow background loops only (crossfade, inner-page light drift) |
+| `ambient.*` | 6–22s | Slow background loops only (the no-JavaScript visit crossfade, inner-page light drift) |
 
 CSS copies of these values are `--esprit-dur-*` and `--esprit-ease-*`, used from Tailwind as `duration-(--esprit-dur-base) ease-standard`. A unit test fails if the CSS and TS values drift apart. **Never write a raw millisecond value or a bezier in a component**: pick a token, or add one to `tokens.ts` and to `esprit-tokens.css` together.
 

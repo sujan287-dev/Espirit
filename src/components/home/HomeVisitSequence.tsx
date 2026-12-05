@@ -5,7 +5,8 @@ const FRAMES = ["home-visit-arrive", "home-robe", "home-visit-treatment", "home-
 /**
  * "A short, silent sequence … slow cuts. No type on the film."
  * Four stills. Desktop: HomeMotion pins the section and scrubs the cuts with scroll (each still wipes up over
- * the last). Mobile: the 16s CSS crossfade. Reduced motion: first still only. The hairline and dots are decorative.
+ * the last). Phones: the same scrub, unpinned, as the card crosses the screen. Without JavaScript: the 16s CSS
+ * crossfade. Reduced motion: first still only. The hairline and dots are decorative.
  */
 export function HomeVisitSequence() {
   return (
