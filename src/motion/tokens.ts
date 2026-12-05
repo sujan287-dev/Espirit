@@ -76,7 +76,7 @@ export const scrub = { smooth: 0.6, direct: true } as const;
  * and all of them stop under reduced motion). Seconds.
  */
 export const ambient = {
-  sequenceLoop: 16, // Home "What to expect" crossfade on small screens (4 stills)
+  sequenceLoop: 16, // Home "What to expect" crossfade, the no-JavaScript fallback (4 stills)
   lightDrift: 14, // inner-page hero light
 } as const;
 

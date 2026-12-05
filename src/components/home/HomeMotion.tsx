@@ -34,7 +34,7 @@ const DOT_FADE = 0.2;
  *  fade    sublines, body copy and links rise in once when they reach the screen, then stay put
  *  room    desktop: pinned; the photograph opens from an inset frame to the full column
  *  cards   stagger in once, drift, image parallax
- *  visit   desktop: pinned; each still wipes up over the last, with progress. Mobile: the CSS crossfade
+ *  visit   each still wipes up over the last, with progress. Desktop: pinned. Phones: unpinned, as the card crosses
  *  close   photograph opens from an inset frame to full bleed
  *
  * Not here (Motion owns them, on their own elements): hero line pointer lean (HeroLine), magnetic CTAs
@@ -191,10 +191,14 @@ function scrollWork(
     });
   }
 
-  /* ---------------- the visit: pinned scrub on desktop, CSS crossfade on mobile ---------------- */
+  /* ---------------- the visit: pinned scrub on desktop, an unpinned scroll scrub on phones ---------------- */
+  // Phones used to play a 16s CSS crossfade while the progress line and dots stayed still, so the sequence looked
+  // stuck. Now the stills, line and dots follow the scroll there too, as the card travels through the screen. No
+  // pin on phones (a pin fights the collapsing address bar on iOS). The CSS crossfade remains the no-JavaScript
+  // fallback; reduced motion never reaches this code and keeps the first still.
   const visit = hm("visit")[0];
   const frames = hm("visit-frame");
-  if (desktop && visit && frames.length > 1) {
+  if (visit && frames.length > 1) {
     visit.classList.add("hm-scrubbed");
     cleanups.push(() => visit.classList.remove("hm-scrubbed"));
     const inners = hm("visit-frame-inner");
@@ -207,8 +211,11 @@ function scrollWork(
     gsap.set(dots, { opacity: 0.3 });
     if (dots[0]) gsap.set(dots[0], { opacity: 1 });
 
+    const stage = hm("visit-stage")[0] ?? visit;
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: visit, start: "top top", end: `+=${steps * 70}%`, pin: true, scrub: scrub.smooth, anticipatePin: 1 },
+      scrollTrigger: desktop
+        ? { trigger: visit, start: "top top", end: `+=${steps * 70}%`, pin: true, scrub: scrub.smooth, anticipatePin: 1 }
+        : { trigger: stage, start: "top 70%", end: "bottom 30%", scrub: follow },
     });
     frames.slice(1).forEach((f, idx) => {
       const i = idx + 1;
